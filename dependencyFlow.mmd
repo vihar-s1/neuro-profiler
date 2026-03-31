@@ -1,0 +1,11 @@
+flowchart TD
+    A[ShutdownManager] --> B[OrderedAutoClosable]
+    C[StartupHealthChecker] --> D[Core Resources]
+    B --> E[AssessmentRepository\npriority=MONGO_RESOURCES]
+    B --> F[UserSessionCache\npriority=100]
+    D --> G[(MongoDB)]
+    D --> H[Config Files]
+    B --> I[ThirdPartyServiceClient\npriority=FIRST]
+
+    style E stroke:#ff0000,stroke-width:2px  // Highlight MongoDB
+    style I stroke:#00aa00,stroke-width:2px  // Highlight high-priority

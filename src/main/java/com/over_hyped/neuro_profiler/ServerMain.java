@@ -1,9 +1,9 @@
-package com.over_hyped.neuro_profiler.server;
+package com.over_hyped.neuro_profiler;
 
-import com.over_hyped.neuro_profiler.infra.OrderedAutoClosable;
-import com.over_hyped.neuro_profiler.logging.LogLevel;
-import com.over_hyped.neuro_profiler.logging.Logger;
-import com.over_hyped.neuro_profiler.logging.LoggerFactory;
+import com.over_hyped.neuro_profiler.core.infra.lifecycle.OrderedAutoClosable;
+import com.over_hyped.neuro_profiler.core.logging.LogLevel;
+import com.over_hyped.neuro_profiler.core.logging.Logger;
+import com.over_hyped.neuro_profiler.core.logging.LoggerFactory;
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;

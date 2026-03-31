@@ -1,8 +1,8 @@
-package com.over_hyped.neuro_profiler.health;
+package com.over_hyped.neuro_profiler.core.health;
 
-import com.over_hyped.neuro_profiler.logging.LogLevel;
-import com.over_hyped.neuro_profiler.logging.Logger;
-import com.over_hyped.neuro_profiler.logging.LoggerFactory;
+import com.over_hyped.neuro_profiler.core.logging.LogLevel;
+import com.over_hyped.neuro_profiler.core.logging.Logger;
+import com.over_hyped.neuro_profiler.core.logging.LoggerFactory;
 import io.quarkus.runtime.Startup;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,9 +14,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 @Startup
 @ApplicationScoped
-public class StartupCheck implements HealthCheck {
+public class StartupHealthChecker implements HealthCheck {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(StartupCheck.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(StartupHealthChecker.class);
 
     private final AtomicBoolean initialized = new AtomicBoolean(false);
 

@@ -1,6 +1,5 @@
-package com.over_hyped.neuro_profiler.logging;
+package com.over_hyped.neuro_profiler.core.logging;
 
-import jakarta.enterprise.context.Dependent;
 import org.slf4j.event.Level;
 
 import java.util.Arrays;

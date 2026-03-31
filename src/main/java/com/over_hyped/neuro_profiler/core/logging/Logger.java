@@ -1,4 +1,4 @@
-package com.over_hyped.neuro_profiler.logging;
+package com.over_hyped.neuro_profiler.core.logging;
 
 import java.util.function.Supplier;
 

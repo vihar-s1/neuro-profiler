@@ -1,10 +1,16 @@
-package com.over_hyped.neuro_profiler.infra;
+package com.over_hyped.neuro_profiler.core.infra.lifecycle;
 
 /**
  * Represents a resource that needs to be closed in a specific order during shutdown.
  * Resources with higher priority values are closed first.
  */
 public interface OrderedAutoClosable extends AutoCloseable {
+
+    interface Order {
+        int LAST = Integer.MIN_VALUE; // Last to be closed
+        int MONGO_RESOURCES = LAST; // Ensure MongoDB resources are closed last so that any DB updates can be carried while shutdown if needed
+        int FIRST = Integer.MAX_VALUE; // First to be closed
+    }
 
     /**
      * Returns the order priority for shutdown sequence.
@@ -13,7 +19,7 @@ public interface OrderedAutoClosable extends AutoCloseable {
      * @return the shutdown priority (default is Integer.MAX_VALUE)
      */
     default int priority() {
-        return Integer.MAX_VALUE;
+        return Order.FIRST;
     }
 
     /**

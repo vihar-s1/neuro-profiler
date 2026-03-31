@@ -9,3 +9,13 @@ micrometer:
 
     smallrye-health:
         root-path: /health
+quarkus:
+    health:
+        startup:
+            enabled: true
+            path: "/health/startup"  # Separate from liveness/readiness
+mongo:
+    connection:
+        uri: "http://localhost:27017"
+    database:
+        name: NeuroProfiler
