@@ -6,10 +6,22 @@ metadata:
   labels:
     {{- include "neuro-profiler.labels" . | nindent 4 }}
 spec:
-  type: {{ .Values.service.type }}
+  {{- $serviceType := "ClusterIP" }}
+  {{- if and .Values.service .Values.service.type }}
+  {{- $serviceType = .Values.service.type }}
+  {{- end }}
+  type: {{ $serviceType }}
   ports:
-    - port: {{ .Values.service.port }}
-      targetPort: {{ .Values.service.targetPort }}
+    {{- $port := 80 }}
+    {{- if and .Values.service .Values.service.port }}
+    {{- $port = .Values.service.port }}
+    {{- end }}
+    - port: {{ $port }}
+      {{- $targetPort := 8080 }}
+      {{- if and .Values.service .Values.service.targetPort }}
+      {{- $targetPort = .Values.service.targetPort }}
+      {{- end }}
+      targetPort: {{ $targetPort }}
       protocol: TCP
       name: http
   selector:

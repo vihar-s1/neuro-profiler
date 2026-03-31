@@ -6,9 +6,11 @@ metadata:
   labels:
     {{- include "neuro-profiler.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.replicaCount }}
+  {{- $replicaCount := 1 }}
+  {{- if .Values.replicaCount }}{{ $replicaCount = .Values.replicaCount }}{{ end }}
+  replicas: {{ $replicaCount }}
   strategy:
-    type: {{ .Values.strategy.type }}
+    type: Recreate
   selector:
     matchLabels:
       {{- include "neuro-profiler.selectorLabels" . | nindent 6 }}
@@ -26,24 +28,34 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       containers:
-        - name: {{ .Values.application.name }}
-          image: {{ include "neuro-profiler.image" . }}
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+        - name: neuro-profiler
+          {{- $imageTag := "latest" }}
+          {{- if .Values.image }}{{ if .Values.image.tag }}{{ $imageTag = .Values.image.tag }}{{ end }}{{ end }}
+          {{- $imageRepo := "neuro-profiler/neuro-profiler" }}
+          {{- if .Values.image }}{{ if .Values.image.repository }}{{ $imageRepo = .Values.image.repository }}{{ end }}{{ end }}
+          image: "{{ $imageRepo }}:{{ $imageTag }}"
+          {{- $imagePullPolicy := "IfNotPresent" }}
+          {{- if .Values.image }}{{ if .Values.image.pullPolicy }}{{ $imagePullPolicy = .Values.image.pullPolicy }}{{ end }}{{ end }}
+          imagePullPolicy: {{ $imagePullPolicy }}
+          {{- if .Values.containerSecurityContext }}
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
-              containerPort: {{ .Values.application.port }}
+              {{- $appPort := 8080 }}
+              {{- if .Values.application }}{{ if .Values.application.port }}{{ $appPort = .Values.application.port }}{{ end }}{{ end }}
+              containerPort: {{ $appPort }}
               protocol: TCP
-          {{- if .Values.healthCheck.enabled }}
+          {{- if and .Values.healthCheck .Values.healthCheck.enabled }}
           livenessProbe:
             httpGet:
-              path: {{ .Values.healthCheck.path }}
+              path: {{ .Values.healthCheck.path | default "/api/health/live" }}
               port: http
-            initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
-            periodSeconds: {{ .Values.healthCheck.periodSeconds }}
-            timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
-            failureThreshold: {{ .Values.healthCheck.failureThreshold }}
+            initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds | default 30 }}
+            periodSeconds: {{ .Values.healthCheck.periodSeconds | default 10 }}
+            timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds | default 3 }}
+            failureThreshold: {{ .Values.healthCheck.failureThreshold | default 3 }}
           readinessProbe:
             httpGet:
               path: /api/health/ready
@@ -63,14 +75,16 @@ spec:
           {{- end }}
           env:
             {{- include "neuro-profiler.envVars" . | nindent 12 }}
+          {{- if .Values.resources }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.persistence.enabled }}
+          {{- end }}
+          {{- if and .Values.persistence .Values.persistence.enabled }}
           volumeMounts:
             - name: data
               mountPath: /app/data
           {{- end }}
-      {{- if .Values.persistence.enabled }}
+      {{- if and .Values.persistence .Values.persistence.enabled }}
       volumes:
         - name: data
           persistentVolumeClaim:
