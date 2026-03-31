@@ -19,6 +19,9 @@ micrometer:
         readiness-path: ready
 
 quarkus:
+    http:
+        root-path: /api
+        port: ${ HTTP_PORT:22112 }
     # PostgreSQL Database Configuration
     datasource:
         db-kind: postgresql
@@ -48,8 +51,6 @@ quarkus:
         extensions:
             enabled: true
         # Database health check automatically enabled with quarkus-datasource
-
-    # Metrics Configuration
 
 # Logging Configuration
 log:

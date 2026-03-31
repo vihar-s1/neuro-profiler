@@ -19,6 +19,10 @@ dependencies {
     implementation 'io.quarkus:quarkus-arc'
     implementation 'io.quarkus:quarkus-core'
 
+    // RESTful Web Services
+    implementation 'io.quarkus:quarkus-rest'
+    implementation 'jakarta.ws.rs:jakarta.ws.rs-api:3.1.0'
+
     // Quarkus Monitoring and Metrics
     implementation 'io.quarkus:quarkus-smallrye-health'  // Health checks
     implementation 'io.quarkus:quarkus-micrometer'       // Metrics
@@ -26,7 +30,7 @@ dependencies {
 
     // Logging
     implementation 'org.slf4j:slf4j-api'
-    implementation 'io.quarkus:quarkus-logging-json'
+//    implementation 'io.quarkus:quarkus-logging-json'
 
     // Configuration
     implementation 'io.quarkus:quarkus-config-yaml'
