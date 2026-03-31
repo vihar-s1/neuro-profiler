@@ -1,10 +1,12 @@
 package com.over_hyped.neuro_profiler.server;
 
 import com.over_hyped.neuro_profiler.infra.OrderedAutoClosable;
+import com.over_hyped.neuro_profiler.logging.LogLevel;
+import com.over_hyped.neuro_profiler.logging.Logger;
+import com.over_hyped.neuro_profiler.logging.LoggerFactory;
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
-import org.jboss.logging.Logger;
 
 /**
  * Main entry point for the Neuro-Profiler application.
@@ -12,18 +14,18 @@ import org.jboss.logging.Logger;
 @QuarkusMain
 public class ServerMain implements QuarkusApplication, OrderedAutoClosable {
 
-    private static final Logger LOGGER = Logger.getLogger(ServerMain.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ServerMain.class);
 
     @Override
     public int run(String... args) {
         try {
-            LOGGER.info("Starting Neuro-Profiler server");
+            LOGGER.log(LogLevel.INFO, "Starting Neuro-Profiler server");
             initialize();
-            LOGGER.info("Neuro-Profiler server started successfully");
+            LOGGER.log(LogLevel.INFO,"Neuro-Profiler server started successfully");
             Quarkus.waitForExit();
             return 0;
         } catch (Exception e) {
-            LOGGER.error("Failed to start server", e);
+            LOGGER.log(LogLevel.ERROR, "Failed to start server", e);
             return 1;
         }
     }
@@ -36,7 +38,7 @@ public class ServerMain implements QuarkusApplication, OrderedAutoClosable {
 
     @Override
     public void close() {
-        LOGGER.info("Shutting down Neuro-Profiler server");
+        LOGGER.log(LogLevel.INFO,"Shutting down Neuro-Profiler server");
         // Any final cleanup can go here
     }
 

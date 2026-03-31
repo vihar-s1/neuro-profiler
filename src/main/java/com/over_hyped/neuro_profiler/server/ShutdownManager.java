@@ -1,12 +1,14 @@
 package com.over_hyped.neuro_profiler.server;
 
 import com.over_hyped.neuro_profiler.infra.OrderedAutoClosable;
+import com.over_hyped.neuro_profiler.logging.LogLevel;
+import com.over_hyped.neuro_profiler.logging.Logger;
+import com.over_hyped.neuro_profiler.logging.LoggerFactory;
 import io.quarkus.runtime.ShutdownEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
-import org.jboss.logging.Logger;
 
 import java.util.Comparator;
 import java.util.stream.StreamSupport;
@@ -16,7 +18,7 @@ import java.util.stream.StreamSupport;
  */
 @ApplicationScoped
 public class ShutdownManager {
-    private static final Logger LOG = Logger.getLogger(ShutdownManager.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ShutdownManager.class);
 
     private static final Comparator<OrderedAutoClosable> SHUTDOWN_ORDER =
             Comparator.comparingInt(OrderedAutoClosable::priority)
@@ -31,22 +33,22 @@ public class ShutdownManager {
     }
 
     void onShutdown(@Observes ShutdownEvent event) {
-        LOG.infof("Application shutdown initiated - [standard=%s] - closing resources...", event.isStandardShutdown());
+        LOGGER.log(LogLevel.INFO,"Application shutdown initiated - [standard=%s] - closing resources...", event.isStandardShutdown());
 
         StreamSupport.stream(closeables.spliterator(), false)
                 .sorted(SHUTDOWN_ORDER)
                 .forEach(this::closeResource);
 
-        LOG.info("All resources closed - application shutdown complete");
+        LOGGER.log(LogLevel.INFO,"All resources closed - application shutdown complete");
     }
 
     private void closeResource(OrderedAutoClosable resource) {
         try {
-            LOG.infof("Closing resource [priority=%d]: %s",
+            LOGGER.log(LogLevel.INFO,"Closing resource [priority=%d]: %s",
                     resource.priority(), resource.getName());
             resource.close();
         } catch (Exception e) {
-            LOG.errorf(e, "Failed to close resource %s", resource.getName());
+            LOGGER.log(LogLevel.ERROR, "Failed to close resource %s", e, resource.getName());
         }
     }
 }

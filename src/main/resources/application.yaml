@@ -1,0 +1,11 @@
+micrometer:
+    export:
+        prometheus:
+            enabled: true
+            path: /metrics
+    binder:
+        jvm: true
+        system: true
+
+    smallrye-health:
+        root-path: /health
