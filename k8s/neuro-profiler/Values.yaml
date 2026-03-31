@@ -1,0 +1,107 @@
+# Neuro-Profiler Helm Chart Values
+# ==================================================================================================
+
+# Application configuration
+application:
+  name: neuro-profiler
+  port: 8080
+
+# Docker image configuration
+image:
+  repository: neuro-profiler/neuro-profiler
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Replica count
+replicaCount: 1
+
+# Deployment strategy
+strategy:
+  type: Recreate
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Resource requests and limits
+resources:
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+
+# Environment variables
+env:
+  # Database configuration
+  POSTGRES_HOST: postgres-svc
+  POSTGRES_PORT: "5432"
+  POSTGRES_USERNAME: admin
+  POSTGRES_PASSWORD: admin
+  POSTGRES_DB: neuro_profiler
+  # Application settings
+  APP_ENV: production
+  QUARKUS_HIBERNATE_LOG_SQL: "false"
+  QUARKUS_LOG_CONSOLE_JSON_PRETTY: "false"
+
+# Health check configuration
+healthCheck:
+  enabled: true
+  path: /api/health/live
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Persistent storage (optional - for logs or other data)
+persistence:
+  enabled: false
+  size: 5Gi
+  storageClass: ""  # Use default storage class
+  accessModes:
+    - ReadWriteOnce
+
+# Ingress configuration (optional)
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: neuro-profiler.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Pod annotations
+podAnnotations: {}
+
+# Pod security context
+podSecurityContext:
+  fsGroup: 1001
+
+# Container security context
+containerSecurityContext:
+  runAsUser: 1001
+  runAsGroup: 1001
+  runAsNonRoot: true
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity rules
+affinity: {}
+
+# Database dependency (optional - set to true if deploying postgres in same release)
+database:
+  enabled: false
+  host: postgres-svc
+  port: 5432

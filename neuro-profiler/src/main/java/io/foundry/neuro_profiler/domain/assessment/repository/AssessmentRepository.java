@@ -13,7 +13,6 @@ import io.foundry.neuro_profiler.core.infra.utils.CollectionUtils;
 import io.foundry.neuro_profiler.domain.assessment.model.Assessment;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -21,59 +20,59 @@ import java.util.Map;
 @Singleton
 public class AssessmentRepository implements Repository<Assessment, String> {
 
-    private final PgTable<Assessment, String> table;
+	private final PgTable<Assessment, String> table;
 
-    @Inject
-    public AssessmentRepository(PgTableFactory tableFactory) {
-        this.table = tableFactory.getOrCreate(Assessment.class, String.class);
-    }
+	@Inject
+	public AssessmentRepository(PgTableFactory tableFactory) {
+		this.table = tableFactory.getOrCreate(Assessment.class, String.class);
+	}
 
 
-    @Override
-    public boolean insert(Assessment assessment) {
-        return table.insertOne(assessment) != null;
-    }
+	@Override
+	public boolean insert(Assessment assessment) {
+		return table.insertOne(assessment) != null;
+	}
 
-    @Override
-    public Assessment findAndReplace(String id, Assessment assessment) {
-        return findAndReplace(id, assessment, true);
-    }
+	@Override
+	public Assessment findAndReplace(String id, Assessment assessment) {
+		return findAndReplace(id, assessment, true);
+	}
 
-    @Override
-    public Assessment findAndReplace(String id, Assessment assessment, boolean returnUpdated) {
-        var transaction = this.table.beginTransaction();
-        try {
-            if (!deleteOne(id)) {
-                throw new EntryNotFoundException("ASSESSMENT", id);
-            }
-            this.table.insertOne(assessment);
-            this.table.commitTransaction(transaction);
-        } catch (Throwable th) {
-            this.table.rollbackTransaction(transaction);
-            throw th;
-        }
-        return returnUpdated ? assessment : null;
-    }
+	@Override
+	public Assessment findAndReplace(String id, Assessment assessment, boolean returnUpdated) {
+		var transaction = this.table.beginTransaction();
+		try {
+			if (!deleteOne(id)) {
+				throw new EntryNotFoundException("ASSESSMENT", id);
+			}
+			this.table.insertOne(assessment);
+			this.table.commitTransaction(transaction);
+		} catch (Throwable th) {
+			this.table.rollbackTransaction(transaction);
+			throw th;
+		}
+		return returnUpdated ? assessment : null;
+	}
 
-    @Override
-    public boolean updateOne(String id, Update update) {
-        return this.table.updateOne(id, update);
-    }
+	@Override
+	public boolean updateOne(String id, Update update) {
+		return this.table.updateOne(id, update);
+	}
 
-    @Override
-    public long updateMany(MatchQuery query, Update update) {
-        return this.table.updateMany(query, update);
-    }
+	@Override
+	public long updateMany(MatchQuery query, Update update) {
+		return this.table.updateMany(query, update);
+	}
 
-    @Override
-    public boolean deleteOne(String id) {
-        return this.table.deleteOne(id);
-    }
+	@Override
+	public boolean deleteOne(String id) {
+		return this.table.deleteOne(id);
+	}
 
-    @Override
-    public long deleteMany(MatchQuery query) {
-        return this.table.deleteMany(query);
-    }
+	@Override
+	public long deleteMany(MatchQuery query) {
+		return this.table.deleteMany(query);
+	}
 
 	@Override
 	public long count(MatchQuery query) {

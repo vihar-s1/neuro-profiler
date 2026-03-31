@@ -4,17 +4,27 @@
  */
 package io.foundry.neuro_profiler.core.infra.models;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Version;
 
+@MappedSuperclass
 public abstract class BaseModel {
 
 	public static final String ID = "id";
 	public static final String VERSION = "v";
 	public static final String DELETED = "d";
 
+	@Id
+	@Column(name = ID, length = 255)
 	private String id;
 
+	@Version
+	@Column(name = VERSION)
 	private Long version;
 
+	@Column(name = DELETED, nullable = false)
 	private boolean deleted = false;
 
 	public String getId() {

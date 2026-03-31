@@ -1,16 +1,73 @@
-type: database
-pvcSize: 10Gi
-enabled: true
-pvc: false
-requests:
-    memory: 1Gi
-    cpu: 200m
+# PostgreSQL Helm Chart Values
+# ==================================================================================================
 
-limits:
-    memory: 2Gi
-    cpu: 500m
-user:
-    name: admin
-    password: admin
-    database:
-        name: appdb
+# Docker image configuration
+image:
+  repository: postgres
+  tag: "16.10-alpine"
+  pullPolicy: IfNotPresent
+
+# PostgreSQL credentials
+auth:
+  username: admin
+  password: admin
+  database: neuro_profiler
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 5432
+
+# Resource requests and limits
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+# Persistent storage configuration
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: ""  # Use default storage class
+  accessModes:
+    - ReadWriteOnce
+
+# PostgreSQL configuration
+config:
+  postgresqlConf: ""  # Additional postgresql.conf settings
+  pgHbaConf: ""       # Additional pg_hba.conf settings
+
+# Health check configuration
+healthCheck:
+  enabled: true
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+# Pod annotations
+podAnnotations: {}
+
+# Pod security context
+podSecurityContext:
+  fsGroup: 999
+
+# Container security context
+containerSecurityContext:
+  runAsUser: 999
+  runAsGroup: 999
+  runAsNonRoot: true
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity rules
+affinity: {}

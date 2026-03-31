@@ -1,17 +1,18 @@
-{{- if .Values.pvc }}
+{{- if .Values.persistence.enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-    labels:
-        app.name: {{ .Chart.Name }}
-        deployment.type: {{ .Values.type }}
-    name: {{ .Chart.Name }}-pvc
-    namespace: {{ .Release.Namespace }}
+  name: {{ include "postgres.fullname" . }}-pvc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "postgres.labels" . | nindent 4 }}
 spec:
-    storageClassName: gp3
-    accessModes:
-        - ReadWriteOnce
-    resources:
-        requests:
-            storage: {{ .Values.pvcSize }}
+  {{- if .Values.persistence.storageClass }}
+  storageClassName: {{ .Values.persistence.storageClass }}
   {{- end }}
+  accessModes:
+    {{- toYaml .Values.persistence.accessModes | nindent 4 }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.size }}
+{{- end }}

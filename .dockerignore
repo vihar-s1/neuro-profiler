@@ -1,0 +1,48 @@
+# Gradle
+.gradle/
+build/
+!**/build.gradle
+!gradle.properties
+!settings.gradle
+!gradlew
+!gradlew.bat
+gradle/wrapper/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+venv/
+.venv/
+
+# Kubernetes
+k8s/
+
+# Scripts
+scripts/
+
+# Documentation
+*.md
+!README.md
+
+# Git
+.git/
+.gitignore
+
+# Qwen
+.qwen/
+.deepseek-index.json
+.deepseek-summary.json

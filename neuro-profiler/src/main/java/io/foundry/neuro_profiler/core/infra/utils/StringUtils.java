@@ -26,19 +26,19 @@ public final class StringUtils {
 		return str != null && !str.isBlank();
 	}
 
-    public static @Nonnull String toSnakeCase(String str) {
-        if (isBlank(str)) {
-            return "";
-        }
-        // Convert camelCase to snake_case using regex
-        String snakeCase = str.replaceAll("([a-z])([A-Z])", "$1_$2")
-                .replaceAll("([A-Z])([A-Z][a-z])", "$1_$2")
-                .replaceAll("_{2,}", "_")
-                .toLowerCase();
+	public static @Nonnull String toSnakeCase(String str) {
+		if (isBlank(str)) {
+			return "";
+		}
+		// Convert camelCase to snake_case using regex
+		String snakeCase = str.replaceAll("([a-z])([A-Z])", "$1_$2")
+				.replaceAll("([A-Z])([A-Z][a-z])", "$1_$2")
+				.replaceAll("_{2,}", "_")
+				.toLowerCase();
 
-        // Remove leading/trailing underscores
-        snakeCase = snakeCase.replaceAll("^_+|_+$", "");
+		// Remove leading/trailing underscores
+		snakeCase = snakeCase.replaceAll("^_+|_+$", "");
 
-        return snakeCase;
-    }
+		return snakeCase;
+	}
 }

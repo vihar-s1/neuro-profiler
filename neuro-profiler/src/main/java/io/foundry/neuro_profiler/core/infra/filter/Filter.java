@@ -28,7 +28,7 @@ public class Filter {
 		GTE(false),
 		CONTAINS(false),
 		ICONTAINS(false),
-        IS_PRESENT(false)
+		IS_PRESENT(false)
 		;
 
 		private final boolean isCompound;

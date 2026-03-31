@@ -76,14 +76,14 @@ public final class FilterBuilder {
 		return new Filter().withOp(Filter.Op.ICONTAINS).withField(field).addValue(value);
 	}
 
-    // field operators
-    public static Filter isPresent(String field) {
-        return new Filter().withOp(Filter.Op.IS_PRESENT).withField(field).addValue(true);
-    }
+	// field operators
+	public static Filter isPresent(String field) {
+		return new Filter().withOp(Filter.Op.IS_PRESENT).withField(field).addValue(true);
+	}
 
-    public static Filter isNotPresent(String field) {
-        return new Filter().withOp(Filter.Op.IS_PRESENT).withField(field).addValue(false);
-    }
+	public static Filter isNotPresent(String field) {
+		return new Filter().withOp(Filter.Op.IS_PRESENT).withField(field).addValue(false);
+	}
 
 	// Convenience methods for common patterns
 	public static Filter isNull(String field) {

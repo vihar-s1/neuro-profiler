@@ -1,59 +1,94 @@
-{{- if .Values.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Chart.Name }}-deployment
+  name: {{ include "postgres.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    app.name: {{ .Chart.Name }}
-    deployment.type: {{ .Values.type }}
+    {{- include "postgres.labels" . | nindent 4 }}
 spec:
-  selector:
-    matchLabels:
-      app.name: {{ .Chart.Name }}
   replicas: 1
   strategy:
     type: Recreate
+  selector:
+    matchLabels:
+      {{- include "postgres.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      {{- with .Values.podAnnotations }}
       annotations:
-        kubectl.kubernetes.io/default-container: {{ .Chart.Name }}-container
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       labels:
-        app.name: {{ .Chart.Name }}
-        deployment.type: {{ .Values.type }}
+        {{- include "postgres.selectorLabels" . | nindent 8 }}
     spec:
-      hostname: {{ .Chart.Name }}-host
-      {{- if .Values.pvc }}
-      volumes:
-        - name: {{ .Chart.Name }}-persistent-storage
-          persistentVolumeClaim:
-            claimName: {{ .Chart.Name }}-pvc
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
       {{- end }}
       containers:
-        - name: {{ .Chart.Name }}-container
-          image: postgres:16.10-alpine
-          imagePullPolicy: IfNotPresent
+        - name: postgres
+          image: {{ include "postgres.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          {{- if .Values.healthCheck.enabled }}
+          livenessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - {{ .Values.auth.username }}
+            initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
+            periodSeconds: {{ .Values.healthCheck.periodSeconds }}
+            timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
+            failureThreshold: {{ .Values.healthCheck.failureThreshold }}
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - {{ .Values.auth.username }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          {{- end }}
           env:
             - name: POSTGRES_USER
-              value: {{ .Values.user.name | quote }}
+              value: {{ .Values.auth.username | quote }}
             - name: POSTGRES_PASSWORD
-              value: {{ .Values.user.password | quote }}
+              value: {{ .Values.auth.password | quote }}
             - name: POSTGRES_DB
-              value: {{ .Values.user.database.name | quote }}
+              value: {{ .Values.auth.database | quote }}
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
           resources:
-            requests:
-              memory: {{ .Values.requests.memory }}
-              cpu: {{ .Values.requests.cpu }}
-            {{- if .Values.limits }}
-            limits:
-              memory: {{ .Values.limits.memory }}
-              cpu: {{ .Values.limits.cpu }}
-            {{- end }}
-          {{- if .Values.pvc }}
+            {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            - name: {{ .Chart.Name }}-persistent-storage
-              mountPath: /data/db
-          {{- end }}
-          ports:
-            - containerPort: 5432
-{{- end }}
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        {{- if .Values.persistence.enabled }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "postgres.fullname" . }}-pvc
+        {{- else }}
+        - name: data
+          emptyDir: {}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

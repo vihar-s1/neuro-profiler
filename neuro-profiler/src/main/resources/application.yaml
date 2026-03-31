@@ -29,28 +29,22 @@ quarkus:
         password: ${POSTGRES_PASSWORD:admin}
         jdbc:
             url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:neuro_profiler}
-        # Connection pool settings
-        max-size: 20
-        min-size:
-        initialization-timeout: 2M
-        acquisition-timeout: 2M
+        # Connection pool settings (Agroal pool)
+        # Note: max-size and min-size are managed by Agroal automatically
+        # For custom pool settings, use quarkus.datasource.jdbc properties
 
     # Hibernate ORM Configuration
     hibernate-orm:
         database:
             generation: update
+        packages: "io.foundry.neuro_profiler.domain"
         log:
             sql: ${QUARKUS_HIBERNATE_LOG_SQL:false}
         statistics: false
 
     # Health Checks
-    health:
-        startup:
-            enabled: true
-            path: "/health/startup"
-        extensions:
-            enabled: true
-        # Database health check automatically enabled with quarkus-datasource
+    # Note: startup health check configuration moved to smallrye-health section below
+    # Database health check automatically enabled with quarkus-datasource
 
 # Logging Configuration
 log:
