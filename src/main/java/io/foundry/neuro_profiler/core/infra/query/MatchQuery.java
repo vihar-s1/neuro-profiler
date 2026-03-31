@@ -10,7 +10,7 @@ import java.util.List;
 public class MatchQuery {
 
 	private Filter filter;
-	private List<Sort> sort;
+	private List<Sort> sorts;
 	private Page page;
 
 	public Filter getFilter() {
@@ -21,12 +21,22 @@ public class MatchQuery {
 		this.filter = filter;
 	}
 
-	public List<Sort> getSort() {
-		return sort;
+	public MatchQuery withFilter(Filter filter) {
+		setFilter(filter);
+		return this;
 	}
 
-	public void setSort(List<Sort> sort) {
-		this.sort = sort;
+	public List<Sort> getSorts() {
+		return sorts;
+	}
+
+	public void setSorts(List<Sort> sorts) {
+		this.sorts = sorts;
+	}
+
+	public MatchQuery withSorts(List<Sort> sorts) {
+		setSorts(sorts);
+		return this;
 	}
 
 	public Page getPage() {
@@ -35,5 +45,10 @@ public class MatchQuery {
 
 	public void setPage(Page page) {
 		this.page = page;
+	}
+
+	public MatchQuery withPage(Page page) {
+		setPage(page);
+		return this;
 	}
 }

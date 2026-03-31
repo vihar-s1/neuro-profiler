@@ -8,7 +8,7 @@ import java.util.*;
 
 public class Operation {
 	public enum Type {
-		SET, UNSET, ADD, REMOVE, ADD_TO_SET, REMOVE_FROM_SET, INCREMENT
+		SET, UNSET, ADD_TO_SET, REMOVE_FROM_SET, INCREMENT
 	}
 
 	private String field;

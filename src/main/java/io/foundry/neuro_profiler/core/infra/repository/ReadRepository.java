@@ -10,11 +10,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-public interface ReadRepository<TModel extends BaseModel> {
+public interface ReadRepository<TModel extends BaseModel, ID> {
 
-	TModel findById(String id);
+	TModel findById(ID id);
 
-	Map<String, TModel> findByIds(Collection<String> ids);
+	Map<String, TModel> findByIds(Collection<ID> ids);
 
 	List<TModel> find(MatchQuery query);
 }

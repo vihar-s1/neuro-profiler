@@ -10,7 +10,7 @@ public class MissingValueException extends InternalException {
 		super("Value missing for field " + field, ErrorCode.MISSING_VALUE);
 	}
 
-	public MissingValueException(String message, Throwable cause) {
-		super(message, cause, ErrorCode.MISSING_VALUE);
+	public MissingValueException(String field, Throwable cause) {
+		super("Value missing for field " + field, cause, ErrorCode.MISSING_VALUE);
 	}
 }

@@ -6,7 +6,9 @@ package io.foundry.neuro_profiler.core.infra.utils;
 
 import jakarta.annotation.Nonnull;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Generic Operations related to Collection and Map interface
@@ -38,5 +40,18 @@ public final class CollectionUtils {
 		return values.stream().map(transformer).toList();
 	}
 
+	public static <K, V> @Nonnull Map<K, V> transformToMap(Collection<V> values, Function<V, K> keyGenerator) {
+		if (isEmpty(values)) {
+			return Collections.emptyMap();
+		}
+		return values.stream().collect(Collectors.toMap(keyGenerator,Function.identity()));
+	}
 
+
+	public static <V> void consumeValues(Collection<V> values, Consumer<V> consumer) {
+		if (CollectionUtils.isEmpty(values) || consumer == null) {
+			return;
+		}
+		values.forEach(consumer);
+	}
 }

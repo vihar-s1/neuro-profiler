@@ -8,19 +8,19 @@ import io.foundry.neuro_profiler.core.infra.models.BaseModel;
 import io.foundry.neuro_profiler.core.infra.query.MatchQuery;
 import io.foundry.neuro_profiler.core.infra.update.Update;
 
-public interface Repository<TModel extends BaseModel> extends ReadRepository<TModel> {
+public interface Repository<TModel extends BaseModel, ID> extends ReadRepository<TModel, ID> {
 
 	boolean insert(TModel document);
 
-	TModel findAndReplace(String id, TModel document);
+	TModel findAndReplace(ID id, TModel document);
 
-	TModel findAndReplace(String id, TModel document, boolean returnUpdated);
+	TModel findAndReplace(ID id, TModel document, boolean returnUpdated);
 
-	boolean updateOne(String id, Update update);
+	boolean updateOne(ID id, Update update);
 
 	long updateMany(MatchQuery query, Update update);
 
-	boolean deleteOne(String id);
+	boolean deleteOne(ID id);
 
 	long deleteMany(MatchQuery query);
 
