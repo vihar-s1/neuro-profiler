@@ -1,6 +1,6 @@
 package io.foundry.neuro_profiler;
 
-import io.foundry.neuro_profiler.core.infra.lifecycle.OrderedAutoClosable;
+import io.foundry.neuro_profiler.core.infra.lifecycle.OrderedClosable;
 import io.foundry.neuro_profiler.core.logging.LogLevel;
 import io.foundry.neuro_profiler.core.logging.Logger;
 import io.foundry.neuro_profiler.core.logging.LoggerFactory;
@@ -12,7 +12,7 @@ import io.quarkus.runtime.annotations.QuarkusMain;
  * Main entry point for the Neuro-Profiler application.
  */
 @QuarkusMain
-public class ServerMain implements QuarkusApplication, OrderedAutoClosable {
+public class ServerMain implements QuarkusApplication, OrderedClosable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ServerMain.class);
 
@@ -24,8 +24,8 @@ public class ServerMain implements QuarkusApplication, OrderedAutoClosable {
             LOGGER.log(LogLevel.INFO,"Neuro-Profiler server started successfully");
             Quarkus.waitForExit();
             return 0;
-        } catch (Exception e) {
-            LOGGER.log(LogLevel.ERROR, "Failed to start server", e);
+        } catch (Exception ex) {
+            LOGGER.log(LogLevel.ERROR, "Failed to start server", ex);
             return 1;
         }
     }

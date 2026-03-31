@@ -30,8 +30,12 @@ dependencies {
     // Configuration
     implementation 'io.quarkus:quarkus-config-yaml'
 
-    // MongoDB
-    implementation 'io.quarkus:quarkus-mongodb-client'
+    // PostgreSQL with Panache (ORM)
+    implementation 'io.quarkus:quarkus-hibernate-orm-panache'
+    implementation 'io.quarkus:quarkus-jdbc-postgresql'
+
+    // JSONB support for PostgreSQL
+    implementation 'com.vladmihalcea:hibernate-types-60:2.21.1'
 
     // Utilities
     implementation 'org.apache.commons:commons-lang3:3.18.0'
@@ -40,6 +44,7 @@ dependencies {
     // Testing
     testImplementation 'io.quarkus:quarkus-junit5'
     testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'io.quarkus:quarkus-test-h2' // For testing with H2
 }
 
 test {

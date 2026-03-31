@@ -1,8 +1,10 @@
 package io.foundry.neuro_profiler.core.infra.exceptions;
 
 public enum ErrorCode {
-    DUPLICATE_KEY(10000),
-    MISSING_VALUE(10001);
+    INTERNAL_RUNTIME(10000),
+    DUPLICATE_KEY(10001),
+    MISSING_VALUE(10002),
+    MISSING_PROPERTY(10003);
 
     private final int code;
 

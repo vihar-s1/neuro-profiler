@@ -1,4 +1,4 @@
-package io.foundry.neuro_profiler.module.assessment.infra;
+package io.foundry.neuro_profiler.domain.assessment.model;
 
 import io.foundry.neuro_profiler.core.infra.models.BaseModel;
 

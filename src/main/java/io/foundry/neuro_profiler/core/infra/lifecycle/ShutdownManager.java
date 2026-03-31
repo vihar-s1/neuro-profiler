@@ -19,15 +19,15 @@ import java.util.stream.StreamSupport;
 public class ShutdownManager {
     private static final Logger LOGGER = LoggerFactory.getLogger(ShutdownManager.class);
 
-    private static final Comparator<OrderedAutoClosable> SHUTDOWN_ORDER =
-            Comparator.comparingInt(OrderedAutoClosable::priority)
+    private static final Comparator<OrderedClosable> SHUTDOWN_ORDER =
+            Comparator.comparingInt(OrderedClosable::priority)
                     .reversed()
-                    .thenComparing(OrderedAutoClosable::getName);
+                    .thenComparing(OrderedClosable::getName);
 
-    private final Instance<OrderedAutoClosable> closeables;
+    private final Instance<OrderedClosable> closeables;
 
     @Inject
-    public ShutdownManager(Instance<OrderedAutoClosable> closeables) {
+    public ShutdownManager(Instance<OrderedClosable> closeables) {
         this.closeables = closeables;
     }
 
@@ -41,13 +41,13 @@ public class ShutdownManager {
         LOGGER.log(LogLevel.INFO,"All resources closed - application shutdown complete");
     }
 
-    private void closeResource(OrderedAutoClosable resource) {
+    private void closeResource(OrderedClosable resource) {
         try {
             LOGGER.log(LogLevel.INFO,"Closing resource [priority=%d]: %s",
                     resource.priority(), resource.getName());
             resource.close();
-        } catch (Exception e) {
-            LOGGER.log(LogLevel.ERROR, "Failed to close resource %s", e, resource.getName());
+        } catch (Exception ex) {
+            LOGGER.log(LogLevel.ERROR, "Failed to close resource %s", ex, resource.getName());
         }
     }
 }

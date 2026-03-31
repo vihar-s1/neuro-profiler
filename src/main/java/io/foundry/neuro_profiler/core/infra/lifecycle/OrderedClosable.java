@@ -1,10 +1,12 @@
 package io.foundry.neuro_profiler.core.infra.lifecycle;
 
+import java.io.Closeable;
+
 /**
  * Represents a resource that needs to be closed in a specific order during shutdown.
  * Resources with higher priority values are closed first.
  */
-public interface OrderedAutoClosable extends AutoCloseable {
+public interface OrderedClosable extends Closeable {
 
     interface Order {
         int LAST = Integer.MIN_VALUE; // Last to be closed
@@ -30,5 +32,5 @@ public interface OrderedAutoClosable extends AutoCloseable {
     }
 
     @Override
-    void close() throws Exception;
+    void close();
 }

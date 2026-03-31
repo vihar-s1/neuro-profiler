@@ -3,19 +3,72 @@ micrometer:
         prometheus:
             enabled: true
             path: /metrics
+            # Prometheus settings
+            step: 1m
+            descriptions: true
     binder:
         jvm: true
         system: true
+        database: true  # Enable database connection pool metrics
+        hibernate: true # Enable Hibernate metrics
 
+    # SmallRye Health (compatibility)
     smallrye-health:
         root-path: /health
+        liveness-path: live
+        readiness-path: ready
+
 quarkus:
+    # PostgreSQL Database Configuration
+    datasource:
+        db-kind: postgresql
+        username: ${POSTGRES_USERNAME:neuro_user}
+        password: ${POSTGRES_PASSWORD:neuro_pass}
+        jdbc:
+            url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:neuro_profiler}
+        # Connection pool settings
+        max-size: 20
+        min-size: 5
+        initialization-timeout: 2M
+        acquisition-timeout: 2M
+
+    # Hibernate ORM Configuration
+    hibernate-orm:
+        database:
+            generation: update
+        log:
+            sql: ${QUARKUS_HIBERNATE_LOG_SQL:false}
+        statistics: false
+
+    # Health Checks
     health:
         startup:
             enabled: true
-            path: "/health/startup"  # Separate from liveness/readiness
-mongo:
-    connection:
-        uri: "http://localhost:27017"
-    database:
-        name: NeuroProfiler
+            path: "/health/startup"
+        extensions:
+            enabled: true
+        # Database health check automatically enabled with quarkus-datasource
+
+    # Metrics Configuration
+
+# Logging Configuration
+log:
+    level: INFO
+    category:
+        "io.foundry.neuro_profiler": DEBUG
+        "org.hibernate.SQL": WARN
+        "org.hibernate.type.descriptor.sql.BasicBinder": TRACE
+    console:
+        json:
+            enabled: true
+            pretty: ${QUARKUS_LOG_CONSOLE_JSON_PRETTY:false}
+
+# Application Specific Configuration
+neuro-profiler:
+    app:
+        name: "neuro-profiler"
+        version: "1.0-SNAPSHOT"
+        env: ${APP_ENV:dev}
+    assessment:
+        timeout-seconds: 3600
+        max-questions-per-assessment: 100

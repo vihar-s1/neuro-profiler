@@ -1,11 +1,17 @@
 flowchart TD
-    A[ShutdownManager] --> B[OrderedAutoClosable]
-    C[StartupHealthChecker] --> D[Core Resources]
-    B --> E[AssessmentRepository\npriority=MONGO_RESOURCES]
-    B --> F[UserSessionCache\npriority=100]
-    D --> G[(MongoDB)]
+    A[Shutdown Manager] --> B[Ordered Closable]
+    C[Startup Health Checker] --> D[Core Resources]
+    B --> E[PgSQL Assessment Repository\n\npriority=DATABASE_RESOURCES]
+    B --> F[Connection Pool\n\npriority=90]
+    D ---> G[(PostgreSQL)]
     D --> H[Config Files]
-    B --> I[ThirdPartyServiceClient\npriority=FIRST]
+    B --> I[ThirdParty Service Client\n\npriority=FIRST]
 
-    style E stroke:#ff0000,stroke-width:2px  // Highlight MongoDB
+    style E stroke:#0077ff,stroke-width:2px  // Highlight PostgreSQL
     style I stroke:#00aa00,stroke-width:2px  // Highlight high-priority
+    style G stroke:#0077ff,stroke-width:2px  // PostgreSQL database
+
+    subgraph DatabaseLayer
+        E --> G
+        F -.-> G
+    end
