@@ -54,26 +54,27 @@ public final class Slf4jLogger implements Logger {
 		}
 	}
 
-	@SafeVarargs
 	@Override
-	public final void log(LogLevel level, Supplier<String> message, Supplier<Object>... args) {
+	public void log(LogLevel level, Supplier<String> message, Supplier<?>... args) {
 		if (isEnabled(level)) {
-			Object[] evaluatedArgs = Arrays.stream(args)
-					.map(Supplier::get)
-					.toArray();
+			Object[] evaluatedArgs = evaluatedSuppliers(args);
 			logInternal(level, formatMessage(message.get(), evaluatedArgs), null);
 		}
 	}
 
-	@SafeVarargs
 	@Override
-	public final void log(LogLevel level, Supplier<String> message, Throwable th, Supplier<Object>... args) {
+	public void log(LogLevel level, Supplier<String> message, Throwable th, Supplier<?>... args) {
 		if (isEnabled(level)) {
-			Object[] evaluatedArgs = Arrays.stream(args)
-					.map(Supplier::get)
-					.toArray();
+			Object[] evaluatedArgs = evaluatedSuppliers(args);
 			logInternal(level, formatMessage(message.get(), evaluatedArgs), th);
 		}
+	}
+
+	private static Object[] evaluatedSuppliers(Supplier<?>[] args) {
+		if (args == null || args.length == 0) {
+			return new Object[0];
+		}
+		return Arrays.stream(args).map(Supplier::get).toArray();
 	}
 
 	private void logInternal(LogLevel level, String message, Throwable th) {

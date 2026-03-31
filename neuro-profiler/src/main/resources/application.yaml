@@ -14,9 +14,10 @@ micrometer:
 
     # SmallRye Health (compatibility)
     smallrye-health:
-        root-path: /health
+        root-path: /api/health
         liveness-path: live
         readiness-path: ready
+        startup-path: startup
 
 quarkus:
     http:

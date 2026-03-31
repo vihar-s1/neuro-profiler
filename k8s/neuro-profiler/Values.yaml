@@ -4,7 +4,7 @@
 # Application configuration
 application:
   name: neuro-profiler
-  port: 8080
+  port: 22112
 
 # Docker image configuration
 image:
@@ -23,7 +23,7 @@ strategy:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8080
+  targetPort: 22112
 
 # Resource requests and limits
 resources:

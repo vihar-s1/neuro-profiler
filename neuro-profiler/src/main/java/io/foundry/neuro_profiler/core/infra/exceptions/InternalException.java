@@ -35,4 +35,12 @@ public abstract class InternalException extends RuntimeException {
 	public int getErrorCode() {
 		return errorCode;
 	}
+
+	public Map<String, Object> getAdditionalDetails() {
+		return additionalDetails;
+	}	
+
+	public void addAdditionalDetail(String key, Object value) {
+		additionalDetails.put(key, value);
+	}
 }

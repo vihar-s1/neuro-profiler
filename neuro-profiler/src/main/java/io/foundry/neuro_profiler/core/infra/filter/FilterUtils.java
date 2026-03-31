@@ -8,7 +8,8 @@ public final class FilterUtils {
 
 	private FilterUtils() {}
 
-	public static <T> @Nonnull T getFirstValue(Filter filter) {
+	@Nonnull
+	public static <T> T getFirstValue(Filter filter) {
 		if (filter == null || CollectionUtils.isEmpty(filter.getValues())) {
 			throw new MissingValueException("filter.values");
 		}
@@ -16,7 +17,8 @@ public final class FilterUtils {
 		return (T) filter.getValues().getFirst();
 	}
 
-	public static <T> @Nonnull Filter getFirstSubFilter(Filter filter) {
+	@Nonnull
+	public static Filter getFirstSubFilter(Filter filter) {
 		if (filter == null || CollectionUtils.isEmpty(filter.getFilters())) {
 			throw new MissingValueException("filter.filters");
 		}

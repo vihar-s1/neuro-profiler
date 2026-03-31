@@ -1,11 +1,16 @@
 plugins {
     id 'java'
     id 'io.quarkus' version "${quarkusVersion}"
-    id 'com.diffplug.spotless' version '7.2.1'  // Add Spotless plugin
+    id 'com.diffplug.spotless' version '7.2.1'
 }
 
 group = 'io.foundry'
 version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
 repositories {
     mavenCentral()
