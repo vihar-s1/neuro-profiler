@@ -1,22 +1,16 @@
-package io.foundry.neuro_profiler.core.infra.repository;
+package io.foundry.neuro_profiler.core.infra.models;
 
-import org.bson.BsonType;
-import org.bson.codecs.pojo.annotations.BsonProperty;
-import org.bson.codecs.pojo.annotations.BsonRepresentation;
 
-public abstract class BaseBean {
+public abstract class BaseModel {
 
-    public static final String ID = "_id";
+    public static final String ID = "id";
     public static final String VERSION = "v";
     public static final String DELETED = "d";
 
-    @BsonRepresentation(BsonType.OBJECT_ID)
     private String id;
 
-    @BsonProperty(VERSION)
     private Long version;
-    
-    @BsonProperty(DELETED)
+
     private boolean deleted = false;
 
     public String getId() {

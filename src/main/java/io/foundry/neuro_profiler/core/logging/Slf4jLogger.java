@@ -5,7 +5,8 @@ import org.slf4j.event.Level;
 import java.util.Arrays;
 import java.util.function.Supplier;
 
-public class Slf4jLogger implements Logger {
+public final class Slf4jLogger implements Logger {
+
     private final org.slf4j.Logger delegate;
 
     public Slf4jLogger(Class<?> clazz) {

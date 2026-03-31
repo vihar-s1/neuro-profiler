@@ -1,8 +1,8 @@
 package io.foundry.neuro_profiler.module.assessment.infra;
 
-import io.foundry.neuro_profiler.core.infra.repository.BaseBean;
+import io.foundry.neuro_profiler.core.infra.models.BaseModel;
 
-public class Assessment extends BaseBean {
+public class Assessment extends BaseModel {
 
     private String name;
 

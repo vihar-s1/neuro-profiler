@@ -1,29 +1,24 @@
 package io.foundry.neuro_profiler.core.infra.repository;
 
-import io.foundry.neuro_profiler.core.infra.filter.Filter;
+import io.foundry.neuro_profiler.core.infra.models.BaseModel;
+import io.foundry.neuro_profiler.core.infra.query.MatchQuery;
 import io.foundry.neuro_profiler.core.infra.update.Update;
 
-import java.util.List;
+public interface Repository<TModel extends BaseModel> extends ReadRepository<TModel> {
 
-public interface Repository<TDocument extends BaseBean> {
+    boolean insert(TModel document);
 
-    boolean insert(TDocument document);
+    TModel findAndReplace(String id, TModel document);
 
-    TDocument findById(String id);
-
-    List<TDocument> find(Filter filter);
-
-    TDocument findAndReplace(String id, TDocument document);
-
-    TDocument findAndReplace(String id, TDocument document, boolean returnUpdated);
+    TModel findAndReplace(String id, TModel document, boolean returnUpdated);
 
     boolean updateOne(String id, Update update);
 
-    long updateMany(Filter filter, Update update);
+    long updateMany(MatchQuery query, Update update);
 
     boolean deleteOne(String id);
 
-    long deleteMany(Filter filter);
+    long deleteMany(MatchQuery query);
 
-    long count(Filter filter);
+    long count(MatchQuery query);
 }

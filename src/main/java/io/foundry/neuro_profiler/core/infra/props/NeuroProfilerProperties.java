@@ -3,7 +3,7 @@ package io.foundry.neuro_profiler.core.infra.props;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
-public interface ConfigProperties {
+public interface NeuroProfilerProperties {
 
     @Nonnull String getOrFail(@Nonnull String key);
 
