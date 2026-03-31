@@ -1,0 +1,41 @@
+plugins {
+    id 'java'
+    id 'io.quarkus' version "${quarkusVersion}"
+}
+
+group = 'com.over-hyped'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Quarkus BOM
+    implementation enforcedPlatform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
+
+    // Core Quarkus
+    implementation 'io.quarkus:quarkus-arc'
+    implementation 'io.quarkus:quarkus-core'
+
+    // Logging
+    implementation 'io.quarkus:quarkus-logging-json'
+
+    // Configuration
+    implementation 'io.quarkus:quarkus-config-yaml'
+
+    // MongoDB
+    implementation 'io.quarkus:quarkus-mongodb-client'
+
+    // Utilities
+    implementation 'org.apache.commons:commons-lang3:3.18.0'
+    implementation 'com.alibaba.fastjson2:fastjson2:2.0.53'
+
+    // Testing
+    testImplementation 'io.quarkus:quarkus-junit5'
+    testImplementation 'io.rest-assured:rest-assured'
+}
+
+test {
+    useJUnitPlatform()
+}
