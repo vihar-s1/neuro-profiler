@@ -3,7 +3,7 @@ plugins {
     id 'io.quarkus' version "${quarkusVersion}"
 }
 
-group = 'com.over-hyped'
+group = 'io.foundry'
 version = '1.0-SNAPSHOT'
 
 repositories {
