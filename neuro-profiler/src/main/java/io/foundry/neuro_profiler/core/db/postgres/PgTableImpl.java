@@ -6,7 +6,6 @@ import io.foundry.neuro_profiler.core.infra.update.Update;
 import io.foundry.neuro_profiler.core.infra.utils.CollectionUtils;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 
 import java.util.Collection;
@@ -14,12 +13,11 @@ import java.util.List;
 
 public class PgTableImpl<TABLE, ID> implements PgTable<TABLE, ID> {
 
-    @PersistenceContext
-    private EntityManager entityManager;
-
+    private final EntityManager entityManager;
     private final Class<TABLE> tableClass;
 
-    PgTableImpl(Class<TABLE> tableClass) {
+    PgTableImpl(EntityManager entityManager, Class<TABLE> tableClass) {
+        this.entityManager = entityManager;
         this.tableClass = tableClass;
     }
 

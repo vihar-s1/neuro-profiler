@@ -1,0 +1,59 @@
+{{- if .Values.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Chart.Name }}-deployment
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.name: {{ .Chart.Name }}
+    deployment.type: {{ .Values.type }}
+spec:
+  selector:
+    matchLabels:
+      app.name: {{ .Chart.Name }}
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: {{ .Chart.Name }}-container
+      labels:
+        app.name: {{ .Chart.Name }}
+        deployment.type: {{ .Values.type }}
+    spec:
+      hostname: {{ .Chart.Name }}-host
+      {{- if .Values.pvc }}
+      volumes:
+        - name: {{ .Chart.Name }}-persistent-storage
+          persistentVolumeClaim:
+            claimName: {{ .Chart.Name }}-pvc
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}-container
+          image: postgres:16.10-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_USER
+              value: {{ .Values.user.name | quote }}
+            - name: POSTGRES_PASSWORD
+              value: {{ .Values.user.password | quote }}
+            - name: POSTGRES_DB
+              value: {{ .Values.user.database.name | quote }}
+          resources:
+            requests:
+              memory: {{ .Values.requests.memory }}
+              cpu: {{ .Values.requests.cpu }}
+            {{- if .Values.limits }}
+            limits:
+              memory: {{ .Values.limits.memory }}
+              cpu: {{ .Values.limits.cpu }}
+            {{- end }}
+          {{- if .Values.pvc }}
+          volumeMounts:
+            - name: {{ .Chart.Name }}-persistent-storage
+              mountPath: /data/db
+          {{- end }}
+          ports:
+            - containerPort: 5432
+{{- end }}

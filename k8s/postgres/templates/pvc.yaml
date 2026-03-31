@@ -1,0 +1,17 @@
+{{- if .Values.pvc }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    labels:
+        app.name: {{ .Chart.Name }}
+        deployment.type: {{ .Values.type }}
+    name: {{ .Chart.Name }}-pvc
+    namespace: {{ .Release.Namespace }}
+spec:
+    storageClassName: gp3
+    accessModes:
+        - ReadWriteOnce
+    resources:
+        requests:
+            storage: {{ .Values.pvcSize }}
+  {{- end }}

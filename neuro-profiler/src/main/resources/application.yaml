@@ -25,13 +25,13 @@ quarkus:
     # PostgreSQL Database Configuration
     datasource:
         db-kind: postgresql
-        username: ${POSTGRES_USERNAME:neuro_user}
-        password: ${POSTGRES_PASSWORD:neuro_pass}
+        username: ${POSTGRES_USERNAME:admin}
+        password: ${POSTGRES_PASSWORD:admin}
         jdbc:
             url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:neuro_profiler}
         # Connection pool settings
         max-size: 20
-        min-size: 5
+        min-size:
         initialization-timeout: 2M
         acquisition-timeout: 2M
 

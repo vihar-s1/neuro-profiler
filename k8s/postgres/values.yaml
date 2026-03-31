@@ -1,0 +1,16 @@
+type: database
+pvcSize: 10Gi
+enabled: true
+pvc: false
+requests:
+    memory: 1Gi
+    cpu: 200m
+
+limits:
+    memory: 2Gi
+    cpu: 500m
+user:
+    name: admin
+    password: admin
+    database:
+        name: appdb
