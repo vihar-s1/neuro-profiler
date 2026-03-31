@@ -7,14 +7,16 @@ import com.mongodb.client.MongoCursor;
 import com.mongodb.client.model.FindOneAndReplaceOptions;
 import com.mongodb.client.model.ReturnDocument;
 import com.over_hyped.neuro_profiler.core.infra.filter.Filter;
+import com.over_hyped.neuro_profiler.core.infra.filter.FilterBuilder;
 import com.over_hyped.neuro_profiler.core.infra.lifecycle.OrderedAutoClosable;
 import com.over_hyped.neuro_profiler.core.infra.props.ConfigProperties;
+import com.over_hyped.neuro_profiler.core.infra.repository.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public abstract class MongoRepository<TDocument extends MongoBean> implements OrderedAutoClosable {
+public abstract class MongoRepository<TDocument extends MongoBean> implements Repository<TDocument>, OrderedAutoClosable {
 
     protected final ConfigProperties configProperties;
     protected final MongoClient mongoClient;
@@ -41,22 +43,27 @@ public abstract class MongoRepository<TDocument extends MongoBean> implements Or
 
     public abstract Class<TDocument> collectionClass();
 
+    @Override
     public boolean insert(TDocument document) {
         return this.collection.insertOne(document).wasAcknowledged();
     }
 
+    @Override
     public TDocument findById(String id) {
         return Optional.of(find(IDFilter(id))).map(List::getFirst).orElse(null);
     }
 
+    @Override
     public List<TDocument> find(Filter filter) {
         return toList(this.collection.find(MongoUtils.toMongoFilter(notDeleted(filter))).cursor());
     }
 
+    @Override
     public TDocument findAndReplace(String id, TDocument document) {
         return findAndReplace(id, document, true);
     }
 
+    @Override
     public TDocument findAndReplace(String id, TDocument document, boolean returnUpdated) {
         FindOneAndReplaceOptions options = new FindOneAndReplaceOptions();
         options.returnDocument(returnUpdated ? ReturnDocument.AFTER : ReturnDocument.BEFORE);
@@ -76,23 +83,16 @@ public abstract class MongoRepository<TDocument extends MongoBean> implements Or
     }
 
     private static Filter IDFilter(String id) {
-        return new Filter.Builder().withOp(Filter.Op.EQUALS).withField(MongoBean.ID).addValue(id).build();
+        return FilterBuilder.equals(MongoBean.ID, id);
     }
 
     private static Filter notDeleted(Filter filter) {
-        Filter notDeletedFilter = new Filter.Builder().withOp(Filter.Op.EQUALS).withField(MongoBean.DELETED).addValue(false).build();
-
-        if (filter == null) {
-            return notDeletedFilter;
-        }
-        return new Filter.Builder().withOp(Filter.Op.AND).addFilter(filter).addFilter(notDeletedFilter).build();
+        Filter notDeletedFilter = FilterBuilder.equals(MongoBean.DELETED, false);
+       return filter == null ? notDeletedFilter : FilterBuilder.and(filter, notDeletedFilter);
     }
 
     private static Filter notDeletedIDFilter(String id) {
-        return new Filter.Builder().withOp(Filter.Op.AND)
-                .addFilter(new Filter.Builder().withOp(Filter.Op.EQUALS).withField(MongoBean.ID).addValue(id).build())
-                .addFilter(new Filter.Builder().withOp(Filter.Op.EQUALS).withField(MongoBean.DELETED).addValue(false).build())
-                .build();
+        return FilterBuilder.and(FilterBuilder.equals(MongoBean.ID, id), FilterBuilder.equals(MongoBean.DELETED, false));
     }
 
 }

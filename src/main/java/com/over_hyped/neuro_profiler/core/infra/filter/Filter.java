@@ -54,6 +54,11 @@ public class Filter {
         this.field = field;
     }
 
+    public Filter withField(String field) {
+        setField(field);
+        return this;
+    }
+
     public Op getOp() {
         return op;
     }
@@ -62,12 +67,30 @@ public class Filter {
         this.op = op;
     }
 
+    public Filter withOp(Op op) {
+        setOp(op);
+        return this;
+    }
+
     public List<Object> getValues() {
         return values;
     }
 
     public void setValues(List<Object> values) {
         this.values = values;
+    }
+
+    public Filter withValues(List<Object> values) {
+        setValues(values);
+        return this;
+    }
+
+    public Filter addValue(Object value) {
+        if (this.values == null) {
+            this.values = new ArrayList<>();
+        }
+        values.add(value);
+        return this;
     }
 
     /**
@@ -102,87 +125,16 @@ public class Filter {
         this.filters = filters;
     }
 
+    public Filter withFilters(List<Filter> filters) {
+        setFilters(filters);
+        return this;
+    }
 
-    public static class Builder {
-        private String field;
-        private Op op;
-        @BsonIgnore
-        private List<Object> values; // for non-compound operators
-        private List<Filter> filters; // for compound operators
-
-        public String field() {
-            return field;
+    public Filter addFilter(Filter filter) {
+        if (this.filters == null) {
+            this.filters = new ArrayList<>();
         }
-
-        public Builder withField(String field) {
-            this.field = field;
-            return this;
-        }
-
-        public Op op() {
-            return op;
-        }
-
-        public Builder withOp(Op op) {
-            this.op = op;
-            return this;
-        }
-
-        public List<Object> values() {
-            return values;
-        }
-
-        public Builder withValues(List<Object> values) {
-            this.values = values;
-            return this;
-        }
-
-        public Builder addValue(Object value) {
-            if (this.values == null) {
-                this.values = new ArrayList<>();
-            }
-            values.add(value);
-            return this;
-        }
-
-        public List<Filter> filters() {
-            return filters;
-        }
-
-        public Builder withFilters(List<Filter> filters) {
-            this.filters = filters;
-            return this;
-        }
-
-        public Builder addFilter(Filter filter) {
-            if (this.filters == null) {
-                this.filters = new ArrayList<>();
-            }
-            filters.add(filter);
-            return this;
-        }
-
-        public Filter build() {
-            if (this.op == null) {
-                throw new MissingValueException("Filter.op cannot be null");
-            }
-            else if (this.op.isCompound() && CollectionUtils.isEmpty(this.filters)) {
-                throw new MissingValueException("Filter.filters cannot be empty for compound op");
-            }
-            else if (!this.op().isCompound() && (StringUtils.isBlank(this.field) || CollectionUtils.isEmpty(this.values()))) {
-                throw new MissingValueException("Filter.values and Filter.field cannot be empty for non-compound op");
-            }
-
-            Filter filter = new Filter();
-            filter.setOp(op);
-            if(op.isCompound()) {
-                filter.setFilters(filters);
-            }
-            else {
-                filter.setField(field);
-                filter.setValues(values);
-            }
-            return filter;
-        }
+        filters.add(filter);
+        return this;
     }
 }
