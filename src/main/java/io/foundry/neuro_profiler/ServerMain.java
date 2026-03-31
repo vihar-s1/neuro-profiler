@@ -1,3 +1,7 @@
+/*
+ * Created On: 2025-08-23 23:13:15
+ * Project: neuro-profiler
+ */
 package io.foundry.neuro_profiler;
 
 import io.foundry.neuro_profiler.core.infra.lifecycle.OrderedClosable;
@@ -14,36 +18,36 @@ import io.quarkus.runtime.annotations.QuarkusMain;
 @QuarkusMain
 public class ServerMain implements QuarkusApplication, OrderedClosable {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ServerMain.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ServerMain.class);
 
-    @Override
-    public int run(String... args) {
-        try {
-            LOGGER.log(LogLevel.INFO, "Starting Neuro-Profiler server");
-            initialize();
-            LOGGER.log(LogLevel.INFO,"Neuro-Profiler server started successfully");
-            Quarkus.waitForExit();
-            return 0;
-        } catch (Exception ex) {
-            LOGGER.log(LogLevel.ERROR, "Failed to start server", ex);
-            return 1;
-        }
-    }
+	@Override
+	public int run(String... args) {
+		try {
+			LOGGER.log(LogLevel.INFO, "Starting Neuro-Profiler server");
+			initialize();
+			LOGGER.log(LogLevel.INFO,"Neuro-Profiler server started successfully");
+			Quarkus.waitForExit();
+			return 0;
+		} catch (Exception ex) {
+			LOGGER.log(LogLevel.ERROR, "Failed to start server", ex);
+			return 1;
+		}
+	}
 
-    @Override
-    public int priority() {
-        // The Lowest priority (should be closed last)
-        return Integer.MIN_VALUE;
-    }
+	@Override
+	public int priority() {
+		// The Lowest priority (should be closed last)
+		return Integer.MIN_VALUE;
+	}
 
-    @Override
-    public void close() {
-        LOGGER.log(LogLevel.INFO,"Shutting down Neuro-Profiler server");
-        // Any final cleanup can go here
-    }
+	@Override
+	public void close() {
+		LOGGER.log(LogLevel.INFO,"Shutting down Neuro-Profiler server");
+		// Any final cleanup can go here
+	}
 
-    private void initialize() {
-        // Initialization logic here
-        // Could load configurations, verify dependencies, etc.
-    }
+	private void initialize() {
+		// Initialization logic here
+		// Could load configurations, verify dependencies, etc.
+	}
 }

@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'io.quarkus' version "${quarkusVersion}"
+    id 'com.diffplug.spotless' version '7.2.1'  // Add Spotless plugin
 }
 
 group = 'io.foundry'
@@ -45,6 +46,39 @@ dependencies {
     testImplementation 'io.quarkus:quarkus-junit5'
     testImplementation 'io.rest-assured:rest-assured'
     testImplementation 'io.quarkus:quarkus-test-h2' // For testing with H2
+}
+
+configurations.configureEach {
+    resolutionStrategy {
+        force 'org.apache.commons:commons-lang3:3.18.0'
+    }
+}
+
+// Spotless Configuration
+spotless {
+    java {
+        target 'src/**/*.java'
+
+        // License header (optional)
+        licenseHeader "/*\n * Created On: ${new Date().format('yyyy-MM-dd HH:mm:ss')}\n * Project: ${ rootProject.name }\n */"
+
+        // Cleanup rules
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+        formatAnnotations()
+        leadingSpacesToTabs()
+
+        // Custom formatting rules
+        importOrder()  // Sort imports alphabetically
+    }
+
+    // Format other file types
+    format 'misc', {
+        target '**/*.gradle', '**/*.md', '**/*.yml', '**/*.yaml', '**/.gitignore'
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
 }
 
 test {

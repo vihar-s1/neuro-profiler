@@ -1,3 +1,7 @@
+/*
+ * Created On: 2025-08-23 23:13:15
+ * Project: neuro-profiler
+ */
 package io.foundry.neuro_profiler.core.infra.lifecycle;
 
 import java.io.Closeable;
@@ -8,29 +12,29 @@ import java.io.Closeable;
  */
 public interface OrderedClosable extends Closeable {
 
-    interface Order {
-        int LAST = Integer.MIN_VALUE; // Last to be closed
-        int MONGO_RESOURCES = LAST; // Ensure MongoDB resources are closed last so that any DB updates can be carried while shutdown if needed
-        int FIRST = Integer.MAX_VALUE; // First to be closed
-    }
+	interface Order {
+		int LAST = Integer.MIN_VALUE; // Last to be closed
+		int MONGO_RESOURCES = LAST; // Ensure MongoDB resources are closed last so that any DB updates can be carried while shutdown if needed
+		int FIRST = Integer.MAX_VALUE; // First to be closed
+	}
 
-    /**
-     * Returns the order priority for shutdown sequence.
-     * Higher values indicate earlier shutdown (closed first).
-     *
-     * @return the shutdown priority (default is Integer.MAX_VALUE)
-     */
-    default int priority() {
-        return Order.FIRST;
-    }
+	/**
+	 * Returns the order priority for shutdown sequence.
+	 * Higher values indicate earlier shutdown (closed first).
+	 *
+	 * @return the shutdown priority (default is Integer.MAX_VALUE)
+	 */
+	default int priority() {
+		return Order.FIRST;
+	}
 
-    /**
-     * Human-readable name for logging purposes
-     */
-    default String getName() {
-        return this.getClass().getSimpleName();
-    }
+	/**
+	 * Human-readable name for logging purposes
+	 */
+	default String getName() {
+		return this.getClass().getSimpleName();
+	}
 
-    @Override
-    void close();
+	@Override
+	void close();
 }
