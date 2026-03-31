@@ -1,10 +1,10 @@
-package com.over_hyped.neuro_profiler.core.infra.mongo;
+package com.over_hyped.neuro_profiler.core.infra.repository;
 
 import org.bson.BsonType;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 import org.bson.codecs.pojo.annotations.BsonRepresentation;
 
-public abstract class MongoBean {
+public abstract class BaseBean {
 
     public static final String ID = "_id";
     public static final String VERSION = "v";

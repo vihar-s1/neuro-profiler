@@ -7,6 +7,6 @@ public class DuplicateKeyException extends InternalException {
     }
 
     public DuplicateKeyException(String message, Throwable cause) {
-        super(message, cause, ErrorCode.MISSING_VALUE);
+        super(message, cause, ErrorCode.DUPLICATE_KEY);
     }
 }

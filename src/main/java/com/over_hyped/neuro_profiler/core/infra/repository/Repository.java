@@ -1,11 +1,11 @@
 package com.over_hyped.neuro_profiler.core.infra.repository;
 
 import com.over_hyped.neuro_profiler.core.infra.filter.Filter;
-import com.over_hyped.neuro_profiler.core.infra.mongo.MongoBean;
+import com.over_hyped.neuro_profiler.core.infra.update.Update;
 
 import java.util.List;
 
-public interface Repository<TDocument extends MongoBean> {
+public interface Repository<TDocument extends BaseBean> {
 
     boolean insert(TDocument document);
 
@@ -16,4 +16,14 @@ public interface Repository<TDocument extends MongoBean> {
     TDocument findAndReplace(String id, TDocument document);
 
     TDocument findAndReplace(String id, TDocument document, boolean returnUpdated);
+
+    boolean updateOne(String id, Update update);
+
+    long updateMany(Filter filter, Update update);
+
+    boolean deleteOne(String id);
+
+    long deleteMany(Filter filter);
+
+    long count(Filter filter);
 }
