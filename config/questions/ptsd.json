@@ -1,0 +1,162 @@
+[
+  {
+    "assessmentId": "ptsd",
+    "text": "Repeated, disturbing, and unwanted memories of the stressful experience?",
+    "order": 1,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Repeated, disturbing dreams of the stressful experience?",
+    "order": 2,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Suddenly feeling or acting as if the stressful experience were actually happening again?",
+    "order": 3,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Feeling very upset when something reminded you of the stressful experience?",
+    "order": 4,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Having strong physical reactions when something reminded you of the stressful experience (e.g., heart pounding, trouble breathing, sweating)?",
+    "order": 5,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Avoiding memories, thoughts, or feelings related to the stressful experience?",
+    "order": 6,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Avoiding external reminders of the stressful experience (e.g., people, places, conversations, activities, objects, situations)?",
+    "order": 7,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Trouble remembering important parts of the stressful experience?",
+    "order": 8,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Having strong negative beliefs about yourself, other people, or the world?",
+    "order": 9,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Having strong feelings of blame toward yourself or someone else for the stressful experience or what happened after it?",
+    "order": 10,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Having strong negative feelings such as fear, horror, anger, guilt, or shame?",
+    "order": 11,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Loss of interest in activities that you used to enjoy?",
+    "order": 12,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Feeling distant or cut off from other people?",
+    "order": 13,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Trouble experiencing positive feelings (e.g., being unable to feel happiness or have loving feelings for people close to you)?",
+    "order": 14,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Irritable behavior, angry outbursts, or acting aggressively?",
+    "order": 15,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Taking too many risks or doing things that could cause you harm?",
+    "order": 16,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Being 'superalert' or watchful or on guard?",
+    "order": 17,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Feeling jumpy or easily startled?",
+    "order": 18,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Having difficulty concentrating?",
+    "order": 19,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "ptsd",
+    "text": "Trouble falling or staying asleep?",
+    "order": 20,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  }
+]

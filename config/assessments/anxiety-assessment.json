@@ -1,0 +1,10 @@
+{
+  "name": "GAD-7 Anxiety Assessment",
+  "description": "Generalized Anxiety Disorder 7-item scale - A widely used screening tool for anxiety disorders",
+  "type": "ANXIETY",
+  "timeLimitSeconds": 900,
+  "passingScore": 10,
+  "maxScore": 21,
+  "isActive": true,
+  "scoringEngineType": "ANXIETY_GAD7"
+}

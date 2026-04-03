@@ -1,0 +1,13 @@
+{
+  "engineType": "ANXIETY_GAD7",
+  "name": "GAD-7 Anxiety Scoring",
+  "description": "Generalized Anxiety Disorder 7-item scale scoring configuration",
+  "scoringMethod": "SUM",
+  "maxScore": 21,
+  "thresholds": {
+    "minimal": { "maxScore": 4, "interpretation": "Minimal anxiety", "severityLevel": "MINIMAL" },
+    "mild": { "maxScore": 9, "interpretation": "Mild anxiety - monitoring recommended", "severityLevel": "MILD" },
+    "moderate": { "maxScore": 14, "interpretation": "Moderate anxiety - further evaluation recommended", "severityLevel": "MODERATE" },
+    "severe": { "maxScore": 999, "interpretation": "Severe anxiety - clinical assessment recommended", "severityLevel": "SEVERE" }
+  }
+}

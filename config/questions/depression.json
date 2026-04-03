@@ -1,0 +1,74 @@
+[
+  {
+    "assessmentId": "depression",
+    "text": "Little interest or pleasure in doing things",
+    "order": 1,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "depression",
+    "text": "Feeling down, depressed, or hopeless",
+    "order": 2,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "depression",
+    "text": "Trouble falling or staying asleep, or sleeping too much",
+    "order": 3,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "depression",
+    "text": "Feeling tired or having little energy",
+    "order": 4,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "depression",
+    "text": "Poor appetite or overeating",
+    "order": 5,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "depression",
+    "text": "Feeling bad about yourself - or that you are a failure or have let yourself or your family down",
+    "order": 6,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "depression",
+    "text": "Trouble concentrating on things, such as reading the newspaper or watching television",
+    "order": 7,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "depression",
+    "text": "Moving or speaking so slowly that other people could have noticed, or the opposite - being so fidgety or restless that you have been moving around a lot more than usual",
+    "order": 8,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "depression",
+    "text": "Thoughts that you would be better off dead, or of hurting yourself",
+    "order": 9,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  }
+]

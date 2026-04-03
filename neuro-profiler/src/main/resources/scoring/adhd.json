@@ -1,0 +1,13 @@
+{
+  "engineType": "ADHD_ASRS",
+  "name": "ADHD ASRS-v1.1 Scoring",
+  "description": "Adult ADHD Self-Report Scale scoring configuration",
+  "scoringMethod": "SUM",
+  "maxScore": 72,
+  "thresholds": {
+    "minimal": { "maxScore": 11, "interpretation": "Low likelihood of ADHD", "severityLevel": "MINIMAL" },
+    "mild": { "maxScore": 23, "interpretation": "Moderate likelihood of ADHD - further evaluation recommended", "severityLevel": "MILD" },
+    "moderate": { "maxScore": 35, "interpretation": "High likelihood of ADHD - clinical assessment recommended", "severityLevel": "MODERATE" },
+    "severe": { "maxScore": 999, "interpretation": "Very high likelihood of ADHD - immediate clinical assessment recommended", "severityLevel": "SEVERE" }
+  }
+}

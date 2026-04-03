@@ -38,7 +38,7 @@ public abstract class InternalException extends RuntimeException {
 
 	public Map<String, Object> getAdditionalDetails() {
 		return additionalDetails;
-	}	
+	}
 
 	public void addAdditionalDetail(String key, Object value) {
 		additionalDetails.put(key, value);

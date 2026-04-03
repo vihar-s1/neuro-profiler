@@ -1,0 +1,13 @@
+{
+  "engineType": "BIPOLAR_MDQ",
+  "name": "Bipolar Disorder MDQ Scoring",
+  "description": "Mood Disorder Questionnaire scoring configuration",
+  "scoringMethod": "SUM",
+  "maxScore": 13,
+  "thresholds": {
+    "minimal": { "maxScore": 6, "interpretation": "Low likelihood of bipolar disorder", "severityLevel": "MINIMAL" },
+    "mild": { "maxScore": 9, "interpretation": "Moderate likelihood - further evaluation recommended", "severityLevel": "MILD" },
+    "moderate": { "maxScore": 12, "interpretation": "High likelihood of bipolar disorder - clinical assessment recommended", "severityLevel": "MODERATE" },
+    "severe": { "maxScore": 999, "interpretation": "Very high likelihood - immediate clinical assessment recommended", "severityLevel": "SEVERE" }
+  }
+}

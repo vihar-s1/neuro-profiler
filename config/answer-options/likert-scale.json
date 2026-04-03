@@ -1,0 +1,30 @@
+[
+  {
+    "questionId": "default",
+    "text": "Not at all",
+    "order": 1,
+    "scoreWeight": 0,
+    "isCorrect": false
+  },
+  {
+    "questionId": "default",
+    "text": "Several days",
+    "order": 2,
+    "scoreWeight": 1,
+    "isCorrect": false
+  },
+  {
+    "questionId": "default",
+    "text": "More than half the days",
+    "order": 3,
+    "scoreWeight": 2,
+    "isCorrect": false
+  },
+  {
+    "questionId": "default",
+    "text": "Nearly every day",
+    "order": 4,
+    "scoreWeight": 3,
+    "isCorrect": true
+  }
+]

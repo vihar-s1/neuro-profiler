@@ -1,0 +1,106 @@
+[
+  {
+    "assessmentId": "bipolar",
+    "text": "Has there ever been a period of time when you were not your usual self and you felt so good or so hyper that other people thought you were not your normal self?",
+    "order": 1,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Has there ever been a period of time when you were not your usual self and you were so irritable that you shouted at people or started fights or arguments?",
+    "order": 2,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Has there ever been a period of time when you were not your usual self and you were much more active or did many more things than usual?",
+    "order": 3,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Have there been times when you were not your usual self and you were much more self-confident than usual?",
+    "order": 4,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Has there ever been a period of time when you were not your usual self and you got much less sleep than usual and you didn't miss it?",
+    "order": 5,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Has there ever been a period of time when you were not your usual self and you were much more talkative or spoke much faster than usual?",
+    "order": 6,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Has there ever been a period of time when you were not your usual self and thoughts raced through your head or you were racing from one idea to the next?",
+    "order": 7,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Has there ever been a period of time when you were not your usual self and you were so easily distracted by things around you that you had trouble concentrating?",
+    "order": 8,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "When you have had periods like this, how much of a problem did these symptoms cause you?",
+    "order": 9,
+    "type": "LIKERT_SCALE",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Has there ever been a time when other people have told you that you were not your usual self and you seemed to be hyperactive?",
+    "order": 10,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Have you ever been so irritable that you shouted at people or started fights or arguments?",
+    "order": 11,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Have you ever felt so good or so hyper that people said you were not your normal self?",
+    "order": 12,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  },
+  {
+    "assessmentId": "bipolar",
+    "text": "Has anyone in your family ever had bipolar disorder or manic depression?",
+    "order": 13,
+    "type": "YES_NO",
+    "points": 1,
+    "required": true
+  }
+]
