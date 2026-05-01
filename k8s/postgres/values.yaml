@@ -11,7 +11,7 @@ image:
 auth:
   username: admin
   password: admin
-  database: neuro_profiler
+  database: psyche
 
 # Service configuration
 service:

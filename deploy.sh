@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==================================================================================================
-# Neuro-Profiler Deployment Script
+# Psyche Deployment Script
 # Automates Docker and Kubernetes deployment
 # ==================================================================================================
 
@@ -15,9 +15,9 @@ NC='\033[0m' # No Color
 
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_NAME="neuro-profiler"
-NAMESPACE="${NAMESPACE:-neuro-profiler}"
-DOCKER_IMAGE="${DOCKER_IMAGE:-neuro-profiler/neuro-profiler}"
+PROJECT_NAME="psyche"
+NAMESPACE="${NAMESPACE:-psyche}"
+DOCKER_IMAGE="${DOCKER_IMAGE:-psyche/psyche}"
 DOCKER_TAG="${DOCKER_TAG:-latest}"
 
 # ==================================================================================================
@@ -69,30 +69,35 @@ run_docker_local() {
         --name "${PROJECT_NAME}-db" \
         -e POSTGRES_USER=admin \
         -e POSTGRES_PASSWORD=admin \
-        -e POSTGRES_DB=neuro_profiler \
+        -e POSTGRES_DB=psyche \
         -p 5432:5432 \
         postgres:16.10-alpine || true
     
     log_info "Waiting for PostgreSQL to be ready..."
-    sleep 5
+    for i in $(seq 1 30); do
+        if docker exec "${PROJECT_NAME}-db" pg_isready -U admin -d psyche &>/dev/null; then
+            break
+        fi
+        sleep 2
+    done
     
-    log_info "Starting Neuro-Profiler container"
+    log_info "Starting Psyche container"
     docker run -d \
         --name "${PROJECT_NAME}-app" \
         -e POSTGRES_HOST=host.docker.internal \
         -e POSTGRES_PORT=5432 \
         -e POSTGRES_USERNAME=admin \
         -e POSTGRES_PASSWORD=admin \
-        -e POSTGRES_DB=neuro_profiler \
-        -p 8080:8080 \
+        -e POSTGRES_DB=psyche \
+        -p 8080:22112 \
         "${DOCKER_IMAGE}:${DOCKER_TAG}" || {
             log_error "Failed to start application container"
             exit 1
         }
     
     log_success "Application started successfully"
-    log_info "Access the application at: http://localhost:8080/api"
-    log_info "Health check: http://localhost:8080/api/health"
+    log_info "Access the application at: http://localhost:22112/api"
+    log_info "Health check: http://localhost:22112/api/health"
 }
 
 stop_docker_local() {
@@ -122,7 +127,7 @@ deploy_k8s() {
         --set persistence.enabled=true \
         --wait --timeout 5m
     
-    log_info "Deploying Neuro-Profiler"
+    log_info "Deploying Psyche"
     helm upgrade --install "${PROJECT_NAME}" "${SCRIPT_DIR}/k8s/${PROJECT_NAME}" \
         --namespace "${NAMESPACE}" \
         --set image.tag="${DOCKER_TAG}" \
@@ -139,7 +144,7 @@ deploy_k8s() {
     
     # Port forward for local access
     log_info "Setting up port forwarding..."
-    log_info "Access the application at: http://localhost:8080"
+    log_info "Access the application at: http://localhost:22112"
     kubectl port-forward -n "${NAMESPACE}" svc/${PROJECT_NAME}-svc 8080:80 &
 }
 
@@ -147,7 +152,7 @@ undeploy_k8s() {
     check_command kubectl
     check_command helm
     
-    log_info "Undeploying Neuro-Profiler"
+    log_info "Undeploying Psyche"
     helm uninstall "${PROJECT_NAME}" --namespace "${NAMESPACE}" 2>/dev/null || true
     
     log_info "Undeploying PostgreSQL"
@@ -175,7 +180,7 @@ status_k8s() {
 
 show_help() {
     cat << EOF
-Neuro-Profiler Deployment Script
+Psyche Deployment Script
 
 Usage: $(basename "$0") [command]
 
@@ -195,8 +200,8 @@ Examples:
     $(basename "$0") deploy
 
 Environment Variables:
-    NAMESPACE       Kubernetes namespace (default: neuro-profiler)
-    DOCKER_IMAGE    Docker image name (default: neuro-profiler/neuro-profiler)
+    NAMESPACE       Kubernetes namespace (default: psyche)
+    DOCKER_IMAGE    Docker image name (default: psyche/psyche)
     DOCKER_TAG      Docker image tag (default: latest)
 
 EOF

@@ -6,31 +6,31 @@ services:
   # ==================================================================================================
   postgres:
     image: postgres:16.10-alpine
-    container_name: neuro-profiler-db
+    container_name: psyche-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: admin
-      POSTGRES_DB: neuro_profiler
+      POSTGRES_DB: psyche
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d neuro_profiler"]
+      test: ["CMD-SHELL", "pg_isready -U admin -d psyche"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
     networks:
-      - neuro-profiler-network
+      - psyche-network
 
   # ==================================================================================================
   # Neuro-Profiler Application
   # ==================================================================================================
-  neuro-profiler:
-    image: neuro-profiler/neuro-profiler:latest
-    container_name: neuro-profiler-app
+  psyche:
+    image: psyche/psyche:latest
+    container_name: psyche-app
     restart: unless-stopped
     build:
       context: .
@@ -43,7 +43,7 @@ services:
       POSTGRES_PORT: 5432
       POSTGRES_USERNAME: admin
       POSTGRES_PASSWORD: admin
-      POSTGRES_DB: neuro_profiler
+      POSTGRES_DB: psyche
       # Application settings
       APP_ENV: development
       HTTP_PORT: 8080
@@ -59,13 +59,13 @@ services:
       retries: 3
       start_period: 40s
     networks:
-      - neuro-profiler-network
+      - psyche-network
 
 # ==================================================================================================
 # Networks
 # ==================================================================================================
 networks:
-  neuro-profiler-network:
+  psyche-network:
     driver: bridge
 
 # ==================================================================================================

@@ -8,7 +8,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'neuro-profiler'
+rootProject.name = 'psyche'
 
-include 'neuro-profiler'
-project(':neuro-profiler').projectDir = file('./neuro-profiler')
+include 'psyche'
+project(':psyche').projectDir = file('./psyche')

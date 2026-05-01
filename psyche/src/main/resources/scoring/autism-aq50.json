@@ -1,0 +1,13 @@
+{
+  "engineType": "AUTISM_AQ50",
+  "name": "Autism Spectrum Quotient (AQ-50) Scoring",
+  "description": "Baron-Cohen et al. (2001) full 50-item AQ scoring configuration. Clinical threshold: 32+",
+  "scoringMethod": "SUM",
+  "maxScore": 50,
+  "thresholds": {
+    "minimal":  { "maxScore": 10, "interpretation": "Low autism spectrum traits", "severityLevel": "MINIMAL" },
+    "mild":     { "maxScore": 21, "interpretation": "Some autism spectrum traits — monitoring may be beneficial", "severityLevel": "MILD" },
+    "moderate": { "maxScore": 31, "interpretation": "Moderate autism spectrum traits — further evaluation recommended", "severityLevel": "MODERATE" },
+    "severe":   { "maxScore": 999, "interpretation": "Score at or above clinical threshold (32) — formal assessment strongly recommended", "severityLevel": "SEVERE" }
+  }
+}

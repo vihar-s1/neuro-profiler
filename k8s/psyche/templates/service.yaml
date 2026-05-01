@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "psyche.fullname" . }}-svc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "psyche.labels" . | nindent 4 }}
+spec:
+  {{- $serviceType := "ClusterIP" }}
+  {{- if and .Values.service .Values.service.type }}
+  {{- $serviceType = .Values.service.type }}
+  {{- end }}
+  type: {{ $serviceType }}
+  ports:
+    {{- $port := 80 }}
+    {{- if and .Values.service .Values.service.port }}
+    {{- $port = .Values.service.port }}
+    {{- end }}
+    - port: {{ $port }}
+      {{- $targetPort := 8080 }}
+      {{- if and .Values.service .Values.service.targetPort }}
+      {{- $targetPort = .Values.service.targetPort }}
+      {{- end }}
+      targetPort: {{ $targetPort }}
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "psyche.selectorLabels" . | nindent 4 }}
