@@ -15,7 +15,7 @@ import java.util.List;
 @RunOnVirtualThread
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-@Path("/internal/assessment-engine")
+@Path("/assessment-engine")
 public class AssessmentEngineRestAPI {
 
 	private final AssessmentEngine assessmentEngine;

@@ -4,17 +4,16 @@ import io.foundry.psyche.core.assessment_engine.AssessmentEvaluationRequest;
 import io.foundry.psyche.core.assessment_engine.AssessmentEvaluationResult;
 import io.foundry.psyche.core.scoring.ScoringResult;
 import io.foundry.psyche.core.scoring.service.ScoringService;
-import io.foundry.psyche.domain.assessment.client.service.AssessmentService;
 import io.foundry.psyche.domain.assessment.model.Assessment;
-import io.foundry.psyche.domain.assessment_result.client.service.AssessmentResultService;
+import io.foundry.psyche.domain.assessment.service.AssessmentService;
 import io.foundry.psyche.domain.assessment_result.model.AssessmentResult;
-import io.foundry.psyche.domain.response.client.service.ResponseService;
+import io.foundry.psyche.domain.assessment_result.service.AssessmentResultService;
 import io.foundry.psyche.domain.response.model.Response;
+import io.foundry.psyche.domain.response.service.ResponseService;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Assessment Engine - Orchestrates assessment evaluation
@@ -62,11 +61,7 @@ public class AssessmentEngine {
 				return AssessmentEvaluationResult.failure("No responses provided");
 			}
 
-			// 3. Generate a result ID and save individual responses linked to it
-			String resultId = UUID.randomUUID().toString();
-			saveResponses(resultId, request.getResponses());
-
-			// 4. Calculate score using the appropriate scoring engine
+			// 3. Calculate score
 			String scoringEngineType = getScoringEngineType(assessment);
 			ScoringResult scoringResult = scoringService.calculate(
 				scoringEngineType,
@@ -74,13 +69,11 @@ public class AssessmentEngine {
 				assessment.getMaxScore() != null ? assessment.getMaxScore() : 100
 			);
 
-			// 5. Create assessment result with the pre-generated ID
-			AssessmentResult result = createAssessmentResult(
-				resultId,
-				request,
-				assessment,
-				scoringResult
-			);
+			// 4. Persist result first — Hibernate generates the UUID
+			AssessmentResult result = createAssessmentResult(request, assessment, scoringResult);
+
+			// 5. Save responses linked to the persisted result's ID
+			saveResponses(result.getId(), request.getResponses());
 
 			return AssessmentEvaluationResult.success(result, scoringResult);
 
@@ -164,13 +157,11 @@ public class AssessmentEngine {
 	}
 
 	private AssessmentResult createAssessmentResult(
-			String resultId,
 			AssessmentEvaluationRequest request,
 			Assessment assessment,
 			ScoringResult scoringResult) {
 
 		AssessmentResult result = new AssessmentResult();
-		result.setId(resultId);
 		result.setAssessmentId(request.getAssessmentId());
 		result.setParticipantName(request.getParticipantName());
 		result.setParticipantEmail(request.getParticipantEmail());

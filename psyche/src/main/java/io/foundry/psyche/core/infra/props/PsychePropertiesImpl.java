@@ -1,13 +1,6 @@
-/*
- * Created On: 2025-08-23 23:13:15
- * Project: psyche
- */
 package io.foundry.psyche.core.infra.props;
 
 import io.foundry.psyche.core.infra.exceptions.MissingPropertyException;
-import io.foundry.psyche.core.logging.LogLevel;
-import io.foundry.psyche.core.logging.Logger;
-import io.foundry.psyche.core.logging.LoggerFactory;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
@@ -15,11 +8,13 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import org.jboss.logging.Logger;
 
 @Singleton
 public class PsychePropertiesImpl implements PsycheProperties {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(PsychePropertiesImpl.class);
+	private static final Logger LOG = Logger.getLogger(PsychePropertiesImpl.class);
+
 	private final Properties properties;
 
 	@Inject
@@ -41,8 +36,7 @@ public class PsychePropertiesImpl implements PsycheProperties {
 
 	@Override
 	public boolean getBoolean(String key) {
-		String value = getPropertyValue(key, true);
-		return Boolean.parseBoolean(value);
+		return Boolean.parseBoolean(getPropertyValue(key, true));
 	}
 
 	@Override
@@ -53,8 +47,7 @@ public class PsychePropertiesImpl implements PsycheProperties {
 
 	@Override
 	public int getInt(String key) {
-		String value = getPropertyValue(key, true);
-		return Integer.parseInt(value);
+		return Integer.parseInt(getPropertyValue(key, true));
 	}
 
 	@Override
@@ -65,8 +58,7 @@ public class PsychePropertiesImpl implements PsycheProperties {
 
 	@Override
 	public long getLong(String key) {
-		String value = getPropertyValue(key, true);
-		return Long.parseLong(value);
+		return Long.parseLong(getPropertyValue(key, true));
 	}
 
 	@Override
@@ -77,8 +69,7 @@ public class PsychePropertiesImpl implements PsycheProperties {
 
 	@Override
 	public float getFloat(String key) {
-		String value = getPropertyValue(key, true);
-		return Float.parseFloat(value);
+		return Float.parseFloat(getPropertyValue(key, true));
 	}
 
 	@Override
@@ -89,8 +80,7 @@ public class PsychePropertiesImpl implements PsycheProperties {
 
 	@Override
 	public double getDouble(String key) {
-		String value = getPropertyValue(key, true);
-		return Double.parseDouble(value);
+		return Double.parseDouble(getPropertyValue(key, true));
 	}
 
 	@Override
@@ -107,10 +97,10 @@ public class PsychePropertiesImpl implements PsycheProperties {
 	}
 
 	private void loadProperties(Path path) {
-		try(InputStream is = Files.newInputStream(path)) {
+		try (InputStream is = Files.newInputStream(path)) {
 			this.properties.load(is);
 		} catch (IOException e) {
-			LOGGER.log(LogLevel.WARN, "Failed to load clarify app properties for path: {}", e, path.toAbsolutePath().toString());
+			LOG.warnf("Failed to load app properties from %s: %s", path.toAbsolutePath(), e.getMessage());
 		}
 	}
 }

@@ -1,16 +1,12 @@
 package io.foundry.psyche.domain.response.web;
 
-import io.foundry.psyche.core.infra.query.MatchQuery;
-import io.foundry.psyche.core.infra.update.Update;
-import io.foundry.psyche.domain.response.client.service.ResponseService;
 import io.foundry.psyche.domain.response.model.Response;
+import io.foundry.psyche.domain.response.service.ResponseService;
 import io.smallrye.common.annotation.RunOnVirtualThread;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
-import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 @RunOnVirtualThread
 @Consumes(MediaType.APPLICATION_JSON)
@@ -18,92 +14,48 @@ import java.util.Map;
 @Path("/response")
 public class ResponseRestAPI {
 
-	private final ResponseService responseService;
+	@Inject ResponseService responseService;
 
-	@Inject
-	public ResponseRestAPI(ResponseService responseService) {
-		this.responseService = responseService;
-	}
-
-	@Path("/")
 	@POST
 	public Response create(Response response) {
 		return responseService.create(response);
 	}
 
-	@Path("/{id}")
 	@GET
+	@Path("/{id}")
 	public Response findById(@PathParam("id") String id) {
 		return responseService.findById(id);
 	}
 
-	@Path("/list")
-	@POST
-	public ResponseResponse findByIds(ResponseRequest request) {
-		Map<String, Response> responseMap = responseService.findByIds(request.ids());
-		return new ResponseResponse(responseMap, null, (long) responseMap.size());
-	}
-
-	@Path("/search")
-	@POST
-	public ResponseResponse find(MatchQuery query) {
-		List<Response> responseList = responseService.find(query);
-		return new ResponseResponse(null, responseList, (long) responseList.size());
-	}
-
-	@Path("/result/{resultId}")
 	@GET
+	@Path("/result/{resultId}")
 	public List<Response> findByResultId(@PathParam("resultId") String resultId) {
 		return responseService.findByResultId(resultId);
 	}
 
-	@Path("/result/{resultId}/question/{questionId}")
 	@GET
+	@Path("/result/{resultId}/question/{questionId}")
 	public Response findByResultIdAndQuestionId(
 			@PathParam("resultId") String resultId,
 			@PathParam("questionId") String questionId) {
 		return responseService.findByResultIdAndQuestionId(resultId, questionId);
 	}
 
-	@Path("/{id}/update")
-	@POST
+	@PUT
+	@Path("/{id}")
 	public Response update(@PathParam("id") String id, Response response) {
 		return responseService.update(id, response);
 	}
 
-	@Path("/{id}/update")
-	@PUT
-	public Response update(@PathParam("id") String id, Update update) {
-		return responseService.update(id, update);
-	}
-
-	@Path("/update")
-	@PUT
-	public ResponseResponse updateByQuery(ResponseRequest request) {
-		long count = responseService.updateByQuery(request.query(), request.update());
-		return new ResponseResponse(null, null, count);
-	}
-
+	@DELETE
 	@Path("/{id}")
-	@DELETE
 	public boolean delete(@PathParam("id") String id) {
-		return responseService.delete(id);
+		return responseService.deleteById(id);
 	}
 
-	@Path("/delete")
 	@DELETE
-	public ResponseResponse deleteByQuery(ResponseRequest request) {
-		long count = responseService.deleteByQuery(request.query());
-		return new ResponseResponse(null, null, count);
-	}
-
-	@Path("/delete-by-result/{resultId}")
-	@DELETE
+	@Path("/result/{resultId}")
 	public long deleteByResultId(@PathParam("resultId") String resultId) {
 		return responseService.deleteByResultId(resultId);
 	}
-
-	public record ResponseRequest(Collection<String> ids, MatchQuery query, Update update) {}
-
-	public record ResponseResponse(Map<String, Response> responseMap, List<Response> responseList, Long count) {}
 }
