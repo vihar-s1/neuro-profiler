@@ -1,0 +1,5 @@
+dependencies {
+	implementation enforcedPlatform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
+	api project(':psyche-core')
+	api 'io.quarkus:quarkus-hibernate-orm-panache'
+}

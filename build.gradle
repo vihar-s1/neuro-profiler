@@ -1,0 +1,15 @@
+subprojects {
+	apply plugin: 'java-library'
+
+	group = 'io.foundry'
+	version = '1.0-SNAPSHOT'
+
+	java {
+		sourceCompatibility = JavaVersion.VERSION_21
+		targetCompatibility = JavaVersion.VERSION_21
+	}
+
+	repositories {
+		mavenCentral()
+	}
+}

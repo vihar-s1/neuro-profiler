@@ -1,0 +1,4 @@
+dependencies {
+	implementation enforcedPlatform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
+	api project(':psyche-domain')
+}

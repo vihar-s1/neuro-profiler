@@ -1,14 +1,16 @@
 pluginManagement {
-    repositories {
-        mavenCentral()
-        gradlePluginPortal()
-    }
-    plugins {
-        id 'io.quarkus' version '3.24.3'
-    }
+	repositories {
+		mavenCentral()
+		gradlePluginPortal()
+	}
+	plugins {
+		id 'io.quarkus' version '3.24.3'
+	}
 }
 
 rootProject.name = 'psyche'
 
-include 'psyche'
-project(':psyche').projectDir = file('./psyche')
+include 'psyche-core'
+include 'psyche-domain'
+include 'psyche-engine'
+include 'psyche-app'
