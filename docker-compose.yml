@@ -26,7 +26,32 @@ services:
       - psyche-network
 
   # ==================================================================================================
-  # Neuro-Profiler Application
+  # Keycloak — Identity Provider
+  # ==================================================================================================
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2.4
+    container_name: psyche-keycloak
+    restart: unless-stopped
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8180
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/keycloak/bin/kc.sh show-config > /dev/null 2>&1 && exec 3<>/dev/tcp/localhost/8180"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - psyche-network
+
+  # ==================================================================================================
+  # Psyche Application
   # ==================================================================================================
   psyche:
     image: psyche/psyche:latest
@@ -38,22 +63,25 @@ services:
     ports:
       - "22112:22112"
     environment:
-      # Database configuration
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USERNAME: admin
       POSTGRES_PASSWORD: admin
       POSTGRES_DB: psyche
-      # Application settings
       APP_ENV: development
       HTTP_PORT: 22112
       QUARKUS_HIBERNATE_LOG_SQL: "false"
       QUARKUS_LOG_CONSOLE_JSON_PRETTY: "false"
+      OIDC_AUTH_SERVER_URL: http://keycloak:8180/realms/psyche
+      OIDC_CLIENT_ID: psyche-backend
+      OIDC_CLIENT_SECRET: psyche-secret
     depends_on:
       postgres:
         condition: service_healthy
+      keycloak:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:22112/api/health/live"]
+      test: ["CMD", "curl", "-f", "http://localhost:22112/q/health/live"]
       interval: 30s
       timeout: 3s
       retries: 3

@@ -20,6 +20,19 @@ micrometer:
         startup-path: startup
 
 quarkus:
+    # OIDC — validates incoming JWT bearer tokens
+    oidc:
+        auth-server-url: ${OIDC_AUTH_SERVER_URL:http://localhost:8180/realms/psyche}
+        client-id: ${OIDC_CLIENT_ID:psyche-backend}
+        credentials:
+            secret: ${OIDC_CLIENT_SECRET:psyche-secret}
+        token:
+            issuer: any
+        application-type: service
+    # Deny all unannotated endpoints — forces explicit allowlisting
+    security:
+        jaxrs:
+            deny-unannotated-endpoints: true
     index-dependency:
         psyche-core:
             group-id: io.foundry

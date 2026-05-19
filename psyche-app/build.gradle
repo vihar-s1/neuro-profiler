@@ -8,6 +8,11 @@ dependencies {
 
 	implementation project(':psyche-engine')
 
+	// Security — OIDC + JWT
+	implementation 'io.quarkus:quarkus-oidc'
+	implementation 'io.quarkus:quarkus-smallrye-jwt'
+	implementation 'io.quarkus:quarkus-security'
+
 	// REST
 	implementation 'io.quarkus:quarkus-rest'
 	implementation 'io.quarkus:quarkus-rest-jackson'

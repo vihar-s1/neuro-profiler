@@ -6,9 +6,12 @@ import io.foundry.psyche.core.assessment_engine.service.AssessmentEngine;
 import io.foundry.psyche.domain.assessment_result.model.AssessmentResult;
 import io.foundry.psyche.domain.response.model.Response;
 import io.smallrye.common.annotation.RunOnVirtualThread;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.SecurityContext;
 import java.time.Instant;
 import java.util.List;
 
@@ -25,32 +28,29 @@ public class AssessmentEngineRestAPI {
 		this.assessmentEngine = assessmentEngine;
 	}
 
-	/**
-	 * Start a new assessment session
-	 */
 	@POST
 	@Path("/start")
-	public AssessmentResult startAssessment(StartAssessmentRequest request) {
-		return assessmentEngine.startAssessment(
-			request.assessmentId(),
-			request.participantName(),
-			request.participantEmail()
-		);
+	@RolesAllowed({"psyche-admin", "psyche-clinician", "psyche-participant"})
+	public AssessmentResult startAssessment(
+			StartAssessmentRequest request,
+			@Context SecurityContext securityContext) {
+		String participantEmail = resolveEmail(request.participantEmail(), securityContext);
+		return assessmentEngine.startAssessment(request.assessmentId(), request.participantName(), participantEmail);
 	}
 
-	/**
-	 * Submit responses and evaluate assessment
-	 */
 	@POST
 	@Path("/evaluate")
-	public jakarta.ws.rs.core.Response evaluate(EvaluateRequest request) {
-		Instant startTime = Instant.now();
+	@RolesAllowed({"psyche-admin", "psyche-clinician", "psyche-participant"})
+	public jakarta.ws.rs.core.Response evaluate(
+			EvaluateRequest request,
+			@Context SecurityContext securityContext) {
+		String participantEmail = resolveEmail(request.participantEmail(), securityContext);
 		AssessmentEvaluationRequest evalRequest = new AssessmentEvaluationRequest(
 			request.assessmentId(),
 			request.participantName(),
-			request.participantEmail(),
+			participantEmail,
 			request.responses(),
-			startTime,
+			Instant.now(),
 			null
 		);
 		AssessmentEvaluationResult result = assessmentEngine.evaluate(evalRequest);
@@ -60,18 +60,24 @@ public class AssessmentEngineRestAPI {
 		return jakarta.ws.rs.core.Response.ok(result).build();
 	}
 
-	/**
-	 * Submit responses for an in-progress assessment
-	 */
 	@POST
 	@Path("/submit")
+	@RolesAllowed({"psyche-admin", "psyche-clinician", "psyche-participant"})
 	public SubmitResponse submitResponses(SubmitRequest request) {
-		String responseId = assessmentEngine.submitResponses(
+		String resultId = assessmentEngine.submitResponses(
 			request.assessmentId(),
 			request.resultId(),
 			request.responses()
 		);
-		return new SubmitResponse(responseId, "Responses submitted successfully");
+		return new SubmitResponse(resultId, "Responses submitted successfully");
+	}
+
+	// Participants use their own identity from the token; admins/clinicians can specify an email explicitly
+	private String resolveEmail(String requestEmail, SecurityContext securityContext) {
+		if (securityContext.isUserInRole("psyche-participant")) {
+			return securityContext.getUserPrincipal().getName();
+		}
+		return requestEmail;
 	}
 
 	public record StartAssessmentRequest(
@@ -93,5 +99,5 @@ public class AssessmentEngineRestAPI {
 		List<Response> responses
 	) {}
 
-	public record SubmitResponse(String responseId, String message) {}
+	public record SubmitResponse(String resultId, String message) {}
 }
