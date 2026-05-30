@@ -25,7 +25,7 @@ quarkus:
         auth-server-url: ${OIDC_AUTH_SERVER_URL:http://localhost:8180/realms/psyche}
         client-id: ${OIDC_CLIENT_ID:psyche-backend}
         credentials:
-            secret: ${OIDC_CLIENT_SECRET:psyche-secret}
+            secret: ${OIDC_CLIENT_SECRET}
         token:
             issuer: any
         application-type: service
@@ -49,8 +49,8 @@ quarkus:
     # PostgreSQL Database Configuration
     datasource:
         db-kind: postgresql
-        username: ${POSTGRES_USERNAME:admin}
-        password: ${POSTGRES_PASSWORD:admin}
+        username: ${POSTGRES_USERNAME}
+        password: ${POSTGRES_PASSWORD}
         jdbc:
             url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:psyche}
         # Connection pool settings (Agroal pool)

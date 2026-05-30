@@ -4,6 +4,8 @@ import io.foundry.psyche.core.assessment_engine.AssessmentEvaluationRequest;
 import io.foundry.psyche.core.assessment_engine.AssessmentEvaluationResult;
 import io.foundry.psyche.core.scoring.ScoringResult;
 import io.foundry.psyche.core.scoring.service.ScoringService;
+import io.foundry.psyche.domain.answer_option.model.AnswerOption;
+import io.foundry.psyche.domain.answer_option.service.AnswerOptionService;
 import io.foundry.psyche.domain.assessment.model.Assessment;
 import io.foundry.psyche.domain.assessment.service.AssessmentService;
 import io.foundry.psyche.domain.assessment_result.model.AssessmentResult;
@@ -27,17 +29,20 @@ public class AssessmentEngine {
 	private final AssessmentResultService assessmentResultService;
 	private final ResponseService responseService;
 	private final ScoringService scoringService;
+	private final AnswerOptionService answerOptionService;
 
 	@Inject
 	public AssessmentEngine(
 			AssessmentService assessmentService,
 			AssessmentResultService assessmentResultService,
 			ResponseService responseService,
-			ScoringService scoringService) {
+			ScoringService scoringService,
+			AnswerOptionService answerOptionService) {
 		this.assessmentService = assessmentService;
 		this.assessmentResultService = assessmentResultService;
 		this.responseService = responseService;
 		this.scoringService = scoringService;
+		this.answerOptionService = answerOptionService;
 	}
 
 	/**
@@ -61,7 +66,10 @@ public class AssessmentEngine {
 				return AssessmentEvaluationResult.failure("No responses provided");
 			}
 
-			// 3. Calculate score
+			// 3. Hydrate scores server-side from AnswerOption.scoreWeight — ignores any client-sent value
+			hydrateScores(request.getResponses());
+
+			// 4. Calculate score
 			String scoringEngineType = getScoringEngineType(assessment);
 			ScoringResult scoringResult = scoringService.calculate(
 				scoringEngineType,
@@ -69,10 +77,10 @@ public class AssessmentEngine {
 				assessment.getMaxScore() != null ? assessment.getMaxScore() : 100
 			);
 
-			// 4. Persist result first — Hibernate generates the UUID
+			// 5. Persist result first — Hibernate generates the UUID
 			AssessmentResult result = createAssessmentResult(request, assessment, scoringResult);
 
-			// 5. Save responses linked to the persisted result's ID
+			// 6. Save responses linked to the persisted result's ID
 			saveResponses(result.getId(), request.getResponses());
 
 			return AssessmentEvaluationResult.success(result, scoringResult);
@@ -107,6 +115,7 @@ public class AssessmentEngine {
 	 */
 	@Transactional
 	public String submitResponses(String assessmentId, String resultId, List<Response> responses) {
+		hydrateScores(responses);
 		saveResponses(resultId, responses);
 
 		// Update result status
@@ -118,6 +127,17 @@ public class AssessmentEngine {
 		}
 
 		return resultId;
+	}
+
+	private void hydrateScores(List<Response> responses) {
+		for (Response response : responses) {
+			if (response.getSelectedOptionId() != null) {
+				AnswerOption option = answerOptionService.findById(response.getSelectedOptionId());
+				response.setScore(option != null ? option.getScoreWeight() : 0);
+			} else {
+				response.setScore(0);
+			}
+		}
 	}
 
 	private void saveResponses(String resultId, List<Response> responses) {
