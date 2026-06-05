@@ -63,7 +63,12 @@ class ConfigurableScoringEngineTest {
 	}
 
 	@Test
-	void emptyResponsesReturnMinimal() {
+	void emptyResponsesScoreZeroDeterministically() {
+		// The scoring engine is a pure function. It MUST handle an empty
+		// response list without crashing — otherwise the AssessmentEngine
+		// orchestration layer (which DOES reject empty responses, see
+		// AssessmentEngineScoreInjectionTest.evaluateRejectsEmptyResponses)
+		// would be the only thing keeping a NPE off the wire.
 		ScoringResult result = engine.calculate("ADHD_ASRS", List.of(), 72);
 		assertEquals(0, result.getTotalScore());
 		assertEquals("MINIMAL", result.getSeverityLevel());
@@ -104,7 +109,7 @@ class ConfigurableScoringEngineTest {
 	}
 
 	@Test
-	void adhd_boundarySethere() {
+	void adhd_boundarySevereBottom() {
 		ScoringResult r = engine.calculate("ADHD_ASRS", responses(36), 72);
 		assertEquals("SEVERE", r.getSeverityLevel());
 	}
@@ -148,19 +153,11 @@ class ConfigurableScoringEngineTest {
 		assertEquals("SEVERE", r.getSeverityLevel());
 	}
 
-	// ── Result metadata ───────────────────────────────────────────────────────
-
-	@Test
-	void resultContainsEngineTypeInDetails() {
-		ScoringResult r = engine.calculate("ADHD_ASRS", responses(5), 72);
-		assertEquals("ADHD_ASRS", r.getDetails().get("engineType"));
-	}
-
-	@Test
-	void resultContainsResponseCount() {
-		ScoringResult r = engine.calculate("ADHD_ASRS", responses(1, 2, 3), 72);
-		assertEquals(3, r.getDetails().get("responseCount"));
-	}
+	// (Removed two tests that pinned ScoringResult.details map keys — no
+	// main-code consumer reads them, so the assertions enshrined implementation
+	// detail without protecting any user-visible behavior. If the OpenAPI work
+	// in task #16 surfaces a frontend dependency on a specific key, re-add a
+	// targeted test then.)
 
 	// ── Helpers ───────────────────────────────────────────────────────────────
 

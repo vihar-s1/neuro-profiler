@@ -63,11 +63,10 @@ class RestSecurityIT {
 			));
 	}
 
-	@Test
-	void healthLiveIsPublic() {
-		given().when().get("/q/health/live")
-			.then().statusCode(200);
-	}
+	// (Removed `healthLiveIsPublic` — it asserted the current /q/health/live
+	// path which task #3 will rename to /health/live. PendingFixesIT.health-
+	// LiveAt_api_health_live covers the post-fix path with a stronger body
+	// assertion.)
 
 	// ── Participant role: blocked from admin/clinician routes ─────────────────
 
@@ -184,5 +183,21 @@ class RestSecurityIT {
 	void participantCanListActiveAssessments() {
 		given().when().get("/assessment/active")
 			.then().statusCode(200);
+	}
+
+	// ── Multi-role: a user with both roles gets the union ────────────────────
+	// Real Keycloak realms often grant multiple roles (a clinician who is
+	// also an admin during onboarding, etc). @RolesAllowed must allow access
+	// if ANY of the user's roles matches — not require ALL.
+
+	@Test
+	@TestSecurity(user = "manager@psyche.io", roles = {"psyche-admin", "psyche-clinician"})
+	void multiRoleUserCanReachAdminOnlyRoutes() {
+		given().contentType("application/json")
+			.body("{\"name\":\"X\",\"type\":\"ADHD\"}")
+			.when().post("/assessment")
+			.then().statusCode(org.hamcrest.Matchers.not(org.hamcrest.Matchers.is(403)));
+		// We don't pin to 200 because validation/persistence may fail in
+		// the test profile. The point is: the request must NOT be 403.
 	}
 }

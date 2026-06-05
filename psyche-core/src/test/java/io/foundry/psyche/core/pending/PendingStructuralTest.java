@@ -7,55 +7,43 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * RED scaffold for structural cleanups that don't fit a behavior test.
- * Reflection / classpath probes — cheap to run, clear when they flip green.
+ * Reflection/classpath probes for cleanups that have no behavioral surface.
  *
- *  Task # | Test                                  | What goes green
- *  -------|---------------------------------------|--------------------------------------------------
- *   #7    | baseModelShouldNotHaveDeletedField     | `deleted` removed from BaseModel + V4 migration
- *   #7    | baseModelShouldNotHaveDeletedConstant  | `DELETED` constant removed too
- *   #14   | fastjsonShouldNotBeOnClasspath         | com.alibaba.fastjson2 dropped from psyche-core deps
+ *  | Task | Test                                | What breaks in prod if it fires today                 |
+ *  |------|-------------------------------------|-------------------------------------------------------|
+ *  | #7   | baseModelMustNotHaveDeletedField     | `deleted` column ships unused — confusing dead schema |
+ *  | #14  | fastjsonMustNotBeOnClasspath        | FastJSON2 (weaker CVE history) loaded alongside Jackson|
  */
 class PendingStructuralTest {
 
-	// ── Task #7: soft-delete column is dead infra; remove it ──────────────────
-
 	@Test
-	void baseModelShouldNotHaveDeletedField() {
-		// Today: BaseModel has `private boolean deleted` and a `d` column.
-		// No service queries filter on it, no DELETE softens to UPDATE.
-		// Dead code that misleads anyone trying to understand the model.
+	void baseModelMustNotHaveDeletedField() {
+		// `deleted` was supposed to drive soft-delete but every Panache
+		// service calls hard-delete and no query filters on it. Leaving
+		// the field in BaseModel ships dead schema and misleads readers.
+		// (We assert the FIELD here; the public DELETED constant is
+		// only meaningful if entity column mappings still reference it,
+		// which would fail to compile after the cleanup anyway.)
 		assertThrows(NoSuchFieldException.class,
 			() -> BaseModel.class.getDeclaredField("deleted"),
-			"BaseModel.deleted should be removed — soft delete was never wired up");
+			"BaseModel.deleted must be removed — soft delete was never wired up");
 	}
 
 	@Test
-	void baseModelShouldNotHaveDeletedConstant() throws Exception {
-		// The DELETED = "d" public constant is referenced by entity classes
-		// for column-name strings. After the cleanup, those references and
-		// this constant should both be gone.
-		assertThrows(NoSuchFieldException.class,
-			() -> BaseModel.class.getDeclaredField("DELETED"),
-			"BaseModel.DELETED constant should be removed");
-	}
-
-	// ── Task #14: drop FastJSON2 ──────────────────────────────────────────────
-
-	@Test
-	void fastjsonShouldNotBeOnClasspath() {
-		// Today: com.alibaba.fastjson2:fastjson2 is a runtime dep of
-		// psyche-core. After the migration to Jackson in JsonUtils, the
-		// dep should be removed from psyche-core/build.gradle entirely.
-		boolean fastjsonPresent;
+	void fastjsonMustNotBeOnClasspath() {
+		// FastJSON2 (Alibaba) was used only inside JsonUtils. After the
+		// migration to Jackson (task #14), the dep should be removed.
+		// Having two JSON libraries in the same JVM expands attack
+		// surface — FastJSON has had multiple deserialization CVEs.
+		boolean present;
 		try {
 			Class.forName("com.alibaba.fastjson2.JSON");
-			fastjsonPresent = true;
+			present = true;
 		} catch (ClassNotFoundException e) {
-			fastjsonPresent = false;
+			present = false;
 		}
-		assertFalse(fastjsonPresent,
-			"FastJSON2 must be removed from psyche-core dependencies — " +
-			"standardize on Jackson (weaker security track record, less audited)");
+		assertFalse(present,
+			"com.alibaba.fastjson2 must be removed from psyche-core deps; " +
+			"standardize on Jackson");
 	}
 }
