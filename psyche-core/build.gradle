@@ -5,4 +5,8 @@ dependencies {
 	implementation 'com.fasterxml.jackson.core:jackson-databind'
 	implementation 'org.apache.commons:commons-lang3:3.18.0'
 	implementation 'com.alibaba.fastjson2:fastjson2:2.0.53'
+
+	testImplementation enforcedPlatform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
