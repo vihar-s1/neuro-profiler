@@ -1,4 +1,8 @@
 dependencies {
 	implementation enforcedPlatform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
 	api project(':psyche-domain')
+
+	testImplementation enforcedPlatform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
