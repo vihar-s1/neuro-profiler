@@ -1,0 +1,28 @@
+# Test-only overrides. `@TestSecurity` injects identities directly, so OIDC
+# can be disabled at test time — no Keycloak needed. H2 in-memory replaces
+# Postgres so tests run in pure JVM (no Docker / Dev Services).
+quarkus:
+    oidc:
+        enabled: false
+        # Harmless defaults so TokenService's @ConfigProperty injection
+        # doesn't fail at CDI startup even though OIDC itself is off.
+        client-id: test-client
+        credentials:
+            secret: test-secret
+        auth-server-url: http://localhost:0/realms/test
+    datasource:
+        db-kind: h2
+        username: sa
+        password: sa
+        jdbc:
+            url: "jdbc:h2:mem:test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1"
+        devservices:
+            enabled: false
+    hibernate-orm:
+        database:
+            generation: drop-and-create
+    # Flyway migrations are Postgres-flavored; let Hibernate generate the
+    # H2 schema from the entity annotations instead.
+    flyway:
+        migrate-at-start: false
+        active: false
