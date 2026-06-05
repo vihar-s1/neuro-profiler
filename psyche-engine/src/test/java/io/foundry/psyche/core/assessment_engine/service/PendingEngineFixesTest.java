@@ -202,6 +202,27 @@ class PendingEngineFixesTest {
 			"response with a questionId not belonging to the assessment must be rejected");
 	}
 
+	@Test
+	void duplicateQuestionIdInResponseRejected() {
+		// Found during the deep test review: the DB has no unique
+		// constraint on (result_id, question_id), and the engine doesn't
+		// dedup. A buggy client that sends the same questionId twice
+		// gets that question's score DOUBLED in the total — silently.
+		// This belongs in task #12 (questionId validation) but is a
+		// distinct concern from "unknown questionId."
+		AssessmentEvaluationResult result = engine.evaluate(new AssessmentEvaluationRequest(
+			ASSESSMENT_ID, "Alice", "alice@x.com",
+			List.of(
+				response("q0", "opt-2"),
+				response("q0", "opt-2")  // same questionId twice
+			),
+			Instant.now(), null
+		));
+		assertFalse(result.isCompleted(),
+			"duplicate questionId in responses must be rejected — " +
+			"otherwise the same question's score gets double-counted");
+	}
+
 	// ── Concurrency: two simultaneous evaluates must not double-persist ──────
 
 	@Test

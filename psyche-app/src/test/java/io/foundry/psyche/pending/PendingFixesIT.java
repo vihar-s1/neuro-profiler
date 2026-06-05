@@ -195,9 +195,11 @@ class PendingFixesIT {
 
 	@Test
 	void corsPreflightRejectsUnknownOrigin() {
-		// A request from a non-allow-listed origin must NOT echo the
-		// Access-Control-Allow-Origin header. Without this assertion,
-		// a wildcard CORS config ('*') would silently pass the happy path.
+		// Note: this test passes today vacuously (no CORS = no ACAO header
+		// at all = null != evil, null != "*"). After task #6 lands, it
+		// becomes meaningful: catches a regression where someone configures
+		// `origins: "*"` (which would echo any origin AND include the
+		// literal "*" — both forbidden once we're issuing bearer tokens).
 		given().header("Origin", "https://evil.example.com")
 			.header("Access-Control-Request-Method", "POST")
 			.when().options("/auth/login")
