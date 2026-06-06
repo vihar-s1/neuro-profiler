@@ -42,8 +42,12 @@ import static org.junit.jupiter.api.Assertions.*;
  *  | #11  | timeLimitJustUnderPasses                    | Off-by-one rejects on-time submissions           |
  *  | #11  | nullTimeLimitMeansNoLimit                   | Untimed assessments wrongly time out             |
  *  | #12  | unknownQuestionIdRejected                   | Garbage responses persisted with valid score=0   |
+ *  | #12  | duplicateQuestionIdInResponseRejected       | Same question double-counted (no DB unique key)  |
  *  |  —   | concurrentEvaluateMustNotDoubleCreate        | Race condition → two persisted results           |
  *  |  —   | emptyAssessmentRejected                     | Brand-new assessment with 0 questions = MINIMAL  |
+ *  | NEW  | startIsIdempotentForInProgressSession       | Double-click / retry creates orphaned IN_PROGRESS rows |
+ *  | NEW  | startAfterCompletionCreatesNewSession        | Naive idempotency dedup would block re-attempts  |
+ *  | NEW  | startRejectsInactiveAssessment              | Participant can begin a deactivated assessment   |
  */
 class PendingEngineFixesTest {
 
@@ -263,6 +267,89 @@ class PendingEngineFixesTest {
 			"two concurrent /evaluate calls must not produce two persisted results");
 	}
 
+	// ── /start idempotency and active-assessment guard ──────────────────────
+
+	@Test
+	void startIsIdempotentForInProgressSession() {
+		// Real-world triggers:
+		//   - Participant double-clicks "Start"
+		//   - Browser back-button + Resume sends a second POST
+		//   - Mobile app loses signal mid-request and retries
+		//   - Multiple tabs open the same assessment
+		// Today: every /start writes a new IN_PROGRESS row regardless of
+		// existing state. Clinician dashboards then show N orphaned
+		// "starts" per session — and after task #10 lands, time-limit
+		// enforcement uses the LATEST startTime, so a retry resets the
+		// participant's clock for free.
+		AssessmentResult first = engine.startAssessment(ASSESSMENT_ID, "Alice", "alice@x.com");
+		assertEquals("IN_PROGRESS", first.getStatus(), "precondition: /start yields IN_PROGRESS");
+		String firstId = first.getId();
+		Instant firstStart = first.getStartTime();
+
+		// Caller retries — same participant + assessment, no /evaluate in between.
+		AssessmentResult second = engine.startAssessment(ASSESSMENT_ID, "Alice", "alice@x.com");
+
+		assertEquals(firstId, second.getId(),
+			"second /start must return the existing IN_PROGRESS result, not a new row");
+		assertEquals(firstStart, second.getStartTime(),
+			"startTime must come from the first /start — otherwise retries reset the time-limit clock");
+		assertEquals(1, resultService.createCount(),
+			"exactly one row must be persisted across two idempotent /start calls");
+	}
+
+	@Test
+	void startAfterCompletionCreatesNewSession() {
+		// Idempotency only applies WHILE a session is IN_PROGRESS. A
+		// participant must be able to retake an assessment as a
+		// follow-up after completing it. A naive dedup that matches on
+		// (email, assessmentId) without filtering on status would block
+		// every legitimate re-attempt.
+		AssessmentResult first = engine.startAssessment(ASSESSMENT_ID, "Bob", "bob@x.com");
+		// Drive it to COMPLETED via the real flow.
+		engine.evaluate(new AssessmentEvaluationRequest(
+			ASSESSMENT_ID, "Bob", "bob@x.com",
+			List.of(response("q0", "opt-1")),
+			Instant.now(), null
+		));
+
+		AssessmentResult second = engine.startAssessment(ASSESSMENT_ID, "Bob", "bob@x.com");
+
+		assertNotEquals(first.getId(), second.getId(),
+			"a fresh /start after a COMPLETED session must create a new row — " +
+			"otherwise re-attempts are impossible");
+		assertEquals("IN_PROGRESS", second.getStatus(),
+			"the new row is a fresh in-progress session");
+	}
+
+	@Test
+	void startRejectsInactiveAssessment() {
+		// Found during the engine audit: startAssessment checks for
+		// existence but NOT for isActive(). /evaluate has the active
+		// check, but a participant can still begin a deactivated
+		// assessment and only discover it at submission time —
+		// after answering 50 questions for nothing.
+		Assessment inactive = new Assessment();
+		inactive.setId("inactive-asmt");
+		inactive.setName("Retired");
+		inactive.setType("ADHD");
+		inactive.setMaxScore(72);
+		inactive.setActive(false);
+		assessmentService.put(inactive);
+
+		// We expect either a clean exception or a failure-result equivalent.
+		// We assert on outcome: no IN_PROGRESS row exists for this assessment.
+		try {
+			engine.startAssessment("inactive-asmt", "Dan", "dan@x.com");
+		} catch (RuntimeException expected) {
+			// Acceptable: the engine surfaces this with an exception
+		}
+		long persistedForInactive = resultService.created.stream()
+			.filter(r -> "inactive-asmt".equals(r.getAssessmentId()))
+			.count();
+		assertEquals(0, persistedForInactive,
+			"no AssessmentResult must be persisted for an inactive assessment");
+	}
+
 	// ── Engine guard: assessment with zero questions ─────────────────────────
 
 	@Test
@@ -365,6 +452,30 @@ class PendingEngineFixesTest {
 			r.setId(id);
 			store.put(id, r);
 			return r;
+		}
+
+		// The idempotency fix can use any of these to detect an existing
+		// in-progress row; stub all three so we don't constrain the impl.
+
+		@Override
+		public List<AssessmentResult> findInProgress() {
+			return store.values().stream()
+				.filter(r -> "IN_PROGRESS".equals(r.getStatus()))
+				.toList();
+		}
+
+		@Override
+		public List<AssessmentResult> findByParticipantEmail(String email) {
+			return store.values().stream()
+				.filter(r -> email != null && email.equals(r.getParticipantEmail()))
+				.toList();
+		}
+
+		@Override
+		public List<AssessmentResult> findByAssessmentId(String assessmentId) {
+			return store.values().stream()
+				.filter(r -> assessmentId != null && assessmentId.equals(r.getAssessmentId()))
+				.toList();
 		}
 	}
 
