@@ -1,14 +1,14 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "neuro-profiler.name" -}}
+{{- define "psyche.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Create a default fully qualified app name.
 */}}
-{{- define "neuro-profiler.fullname" -}}
+{{- define "psyche.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -24,16 +24,16 @@ Create a default fully qualified app name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "neuro-profiler.chart" -}}
+{{- define "psyche.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "neuro-profiler.labels" -}}
-helm.sh/chart: {{ include "neuro-profiler.chart" . }}
-{{ include "neuro-profiler.selectorLabels" . }}
+{{- define "psyche.labels" -}}
+helm.sh/chart: {{ include "psyche.chart" . }}
+{{ include "psyche.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -43,17 +43,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "neuro-profiler.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "neuro-profiler.name" . }}
+{{- define "psyche.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "psyche.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "neuro-profiler.serviceAccountName" -}}
+{{- define "psyche.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "neuro-profiler.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "psyche.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
@@ -62,7 +62,7 @@ Create the name of the service account to use
 {{/*
 Return the proper image name
 */}}
-{{- define "neuro-profiler.image" -}}
+{{- define "psyche.image" -}}
 {{- $registryName := .Values.image.registry -}}
 {{- $repositoryName := .Values.image.repository -}}
 {{- $tag := .Values.image.tag | default .Chart.AppVersion -}}
@@ -76,7 +76,7 @@ Return the proper image name
 {{/*
 Return the environment variables
 */}}
-{{- define "neuro-profiler.envVars" -}}
+{{- define "psyche.envVars" -}}
 {{- range $key, $value := .Values.env }}
 - name: {{ $key }}
   value: {{ $value | quote }}

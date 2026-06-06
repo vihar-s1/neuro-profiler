@@ -1,4 +1,4 @@
-# Neuro-Profiler Helm Chart Values
+# Psyche Helm Chart Values
 # ==================================================================================================
 
 # Application configuration
@@ -34,18 +34,34 @@ resources:
     memory: "1Gi"
     cpu: "500m"
 
-# Environment variables
+# Non-sensitive environment variables (rendered as plain `value:` entries).
 env:
-  # Database configuration
+  # Database connection (host/port/db are config, NOT secrets)
   POSTGRES_HOST: postgres-svc
   POSTGRES_PORT: "5432"
-  POSTGRES_USERNAME: admin
-  POSTGRES_PASSWORD: admin
-  POSTGRES_DB: psyche
   # Application settings
   APP_ENV: production
   QUARKUS_HIBERNATE_LOG_SQL: "false"
   QUARKUS_LOG_CONSOLE_JSON_PRETTY: "false"
+  # OIDC config — the URL and client id are not secrets; the secret is below.
+  # Issuer must be bound to the realm URL (see task #2).
+  OIDC_AUTH_SERVER_URL: ""  # e.g. https://keycloak.example.com/realms/psyche
+  OIDC_CLIENT_ID: ""        # e.g. psyche-backend
+  OIDC_ISSUER: ""           # e.g. same as OIDC_AUTH_SERVER_URL
+  # CORS (task #6)
+  CORS_ALLOWED_ORIGINS: ""
+
+# Sensitive values come from an existing K8s Secret. Create it with:
+#
+#   kubectl create secret generic psyche-secrets \
+#     --from-literal=POSTGRES_USERNAME=... \
+#     --from-literal=POSTGRES_PASSWORD=... \
+#     --from-literal=POSTGRES_DB=psyche \
+#     --from-literal=OIDC_CLIENT_SECRET=...
+#
+# The chart references the Secret via `envFrom.secretRef` so every key
+# becomes an env var of the same name in the container.
+existingSecret: psyche-secrets
 
 # Health check configuration
 healthCheck:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Neuro-Profiler Data Sync Script
+Psyche Data Sync Script
 Syncs JSON configuration files to the database via REST API
 
 Usage:

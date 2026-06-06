@@ -1,4 +1,4 @@
--- V1: Create schema for neuro-profiler
+-- V1: Create schema for psyche
 -- All tables follow BaseModel: id VARCHAR(36) PK, v BIGINT (optimistic lock), d BOOLEAN (soft delete)
 
 CREATE TABLE IF NOT EXISTS assessment (

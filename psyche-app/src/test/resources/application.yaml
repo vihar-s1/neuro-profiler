@@ -10,6 +10,8 @@ quarkus:
         credentials:
             secret: test-secret
         auth-server-url: http://localhost:0/realms/test
+        token:
+            issuer: http://localhost:0/realms/test
     datasource:
         db-kind: h2
         username: sa

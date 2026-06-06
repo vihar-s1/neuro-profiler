@@ -43,9 +43,7 @@ spec:
           {{- end }}
           ports:
             - name: http
-              {{- $appPort := 8080 }}
-              {{- if .Values.application }}{{ if .Values.application.port }}{{ $appPort = .Values.application.port }}{{ end }}{{ end }}
-              containerPort: {{ $appPort }}
+              containerPort: {{ .Values.application.port | default 8080 }}
               protocol: TCP
           {{- if and .Values.healthCheck .Values.healthCheck.enabled }}
           livenessProbe:
@@ -75,6 +73,11 @@ spec:
           {{- end }}
           env:
             {{- include "psyche.envVars" . | nindent 12 }}
+          {{- if .Values.existingSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.existingSecret }}
+          {{- end }}
           {{- if .Values.resources }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

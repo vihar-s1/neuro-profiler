@@ -1,6 +1,6 @@
 apiVersion: v2
 name: psyche
-description: Neuro-Profiler - Neurodivergence Assessment Platform
+description: Psyche - Neurodivergence Assessment Platform
 type: application
 version: 0.1.0
 appVersion: "1.0.0"
@@ -12,5 +12,5 @@ keywords:
   - java
 home: https://github.com/psyche/psyche
 maintainers:
-  - name: Neuro-Profiler Team
+  - name: Psyche Team
     email: team@psyche.io

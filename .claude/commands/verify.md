@@ -34,7 +34,7 @@ docker compose up -d --build
 
 Wait up to 60 seconds for the app to become healthy by polling:
 ```bash
-curl -sf http://localhost:22112/api/q/health/live
+curl -sf http://localhost:22112/api/health/live
 ```
 
 Report container statuses when healthy. If it stays unhealthy, print the last 30 lines of `docker logs psyche-app` and stop.
